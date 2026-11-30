@@ -1190,4 +1190,236 @@ $$
 
 **理解.** 递推公式的作用是把 $\int\sin^n$、$\int\sec^n$、$\int\frac{dx}{(x^2+a^2)^n}$ 这类降阶，配合定积分还能得到华里士公式（第 5 章）。
 
+
+## 5. 定积分
+
+不定积分给的是"一族函数"，定积分给的是"一个数"。把两者连起来的是牛顿-莱布尼茨公式，它让"加无数个小块"变成了"求原函数再代端点"。
+
+### 5.1 定积分的定义
+
+把 $[a,b]$ 分成 $n$ 个小区间，分点 $a=x_0<x_1<\cdots<x_n=b$，在每个小区间上任取 $\xi_i\in[x_{i-1},x_i]$，作和
+
+$$
+S_n=\sum_{i=1}^{n}f(\xi_i)\Delta x_i,\qquad \Delta x_i=x_i-x_{i-1}
+$$
+
+令 $\lambda=\max\Delta x_i$。若 $\lambda\to 0$ 时 $S_n$ 的极限存在且与分法和 $\xi_i$ 的取法无关，就称 $f$ 在 $[a,b]$ 上可积，并记
+
+$$
+\int_a^b f(x)\,dx=\lim_{\lambda\to 0}\sum_{i=1}^{n}f(\xi_i)\Delta x_i
+$$
+
+**几何意义.** 曲边梯形的面积（$f\ge 0$ 时）；$f$ 有正有负时是"代数面积"，$x$ 轴上方为正、下方为负。
+
+**可积的条件.** 可积的必要条件是 $f$ 在 $[a,b]$ 上有界。充分条件：$f$ 在 $[a,b]$ 上连续，或 $f$ 在 $[a,b]$ 上有界且只有有限个间断点，或 $f$ 单调有界。
+
+**理解.** 定积分只和"被积函数 + 区间"有关，和积分变量用什么字母无关：$\int_a^b f(x)dx=\int_a^b f(t)dt$。
+
+### 5.2 定积分的性质
+
+设 $f,g$ 在 $[a,b]$ 上可积：
+
+$$
+\int_a^b\left[\alpha f(x)+\beta g(x)\right]dx=\alpha\int_a^b f(x)\,dx+\beta\int_a^b g(x)\,dx
+$$
+
+$$
+\int_a^b f(x)\,dx=\int_a^c f(x)\,dx+\int_c^b f(x)\,dx
+$$
+
+$$
+\int_a^a f(x)\,dx=0,\qquad \int_a^b f(x)\,dx=-\int_b^a f(x)\,dx
+$$
+
+$$
+f(x)\le g(x)\ \Rightarrow\ \int_a^b f(x)\,dx\le\int_a^b g(x)\,dx
+$$
+
+$$
+\left|\int_a^b f(x)\,dx\right|\le\int_a^b|f(x)|\,dx
+$$
+
+**估值定理.** 若 $m\le f(x)\le M$，则
+
+$$
+m(b-a)\le\int_a^b f(x)\,dx\le M(b-a)
+$$
+
+**积分中值定理.** 若 $f$ 在 $[a,b]$ 上连续，则存在 $\xi\in[a,b]$ 使
+
+$$
+\int_a^b f(x)\,dx=f(\xi)(b-a)
+$$
+
+**证（积分中值定理）.** 由最值定理，$f$ 在 $[a,b]$ 上取到最小值 $m$ 与最大值 $M$。由估值定理
+
+$$
+m\le\frac{1}{b-a}\int_a^b f(x)\,dx\le M
+$$
+
+由介值定理，$f$ 能取到 $m$ 与 $M$ 之间的一切值，所以存在 $\xi$ 使 $f(\xi)$ 等于中间那个数。
+
+**理解.** $\frac{1}{b-a}\int_a^b f(x)dx$ 就是 $f$ 在 $[a,b]$ 上的**平均值**，积分中值定理说"平均值一定被某点取到"。
+
+### 5.3 变限积分与牛顿-莱布尼茨公式
+
+设 $f$ 在 $[a,b]$ 上连续，定义变上限积分
+
+$$
+\Phi(x)=\int_a^x f(t)\,dt
+$$
+
+则 $\Phi$ 在 $[a,b]$ 上可导且
+
+$$
+\Phi'(x)=f(x)
+$$
+
+**证.** 由定积分的区间可加性与积分中值定理，
+
+$$
+\frac{\Phi(x+h)-\Phi(x)}{h}=\frac{1}{h}\int_x^{x+h}f(t)\,dt=f(\xi)
+$$
+
+其中 $\xi$ 介于 $x$ 与 $x+h$ 之间。令 $h\to 0$，则 $\xi\to x$，由 $f$ 连续得 $f(\xi)\to f(x)$。
+
+**牛顿-莱布尼茨公式.** 若 $f$ 在 $[a,b]$ 上连续，$F$ 是 $f$ 在该区间上的任一原函数，则
+
+$$
+\int_a^b f(x)\,dx=F(b)-F(a)
+$$
+
+**证.** 由上面 $\Phi'(x)=f(x)$，$\Phi$ 是 $f$ 的一个原函数，所以 $F(x)=\Phi(x)+C$。于是
+
+$$
+F(b)-F(a)=\Phi(b)-\Phi(a)=\int_a^b f(t)\,dt-0
+$$
+
+**理解.** 这个公式把定积分从"求和的极限"变成"原函数作差"，是整个积分学的中枢。
+
+**复合变限积分求导.** 若 $\Phi(x)=\int_{\alpha(x)}^{\beta(x)}f(t)\,dt$，则
+
+$$
+\Phi'(x)=f\left(\beta(x)\right)\beta'(x)-f\left(\alpha(x)\right)\alpha'(x)
+$$
+
+**推导.** 设 $F$ 是 $f$ 的原函数，则 $\Phi(x)=\left[F(\beta(x))-F(\alpha(x))\right]$，直接用链式法则求导即可。
+
+**易错点.** 被积函数里含 $x$ 时不能直接套这个公式，要先把 $x$ 弄出去。例如
+
+$$
+\int_0^x xf(t)\,dt=x\int_0^x f(t)\,dt
+$$
+
+**例.** 求 $\lim_{x\to 0}\frac{\int_0^x\sin t^2\,dt}{x^3}$。分子分母都趋于 $0$，用洛必达：
+
+$$
+\lim_{x\to 0}\frac{\sin x^2}{3x^2}=\frac{1}{3}
+$$
+
+### 5.4 定积分的换元法与分部积分
+
+**换元法.** 设 $f$ 连续，$x=\varphi(t)$ 在 $[\alpha,\beta]$ 上单调且有连续导数，$\varphi(\alpha)=a$、$\varphi(\beta)=b$，则
+
+$$
+\int_a^b f(x)\,dx=\int_\alpha^\beta f\left(\varphi(t)\right)\varphi'(t)\,dt
+$$
+
+**易错点.** 定积分换元**一定要换上下限**，而且换完不必再换回 $x$，直接算新变量的定积分。
+
+**例.** $\int_0^1\sqrt{1-x^2}\,dx$，令 $x=\sin t$，$t$ 从 $0$ 到 $\frac{\pi}{2}$：
+
+$$
+\int_0^{\frac{\pi}{2}}\cos^2 t\,dt=\frac{\pi}{4}
+$$
+
+这正是四分之一单位圆的面积。
+
+**分部积分.** 由不定积分的公式加下限：
+
+$$
+\int_a^b u\,dv=\left[uv\right]_a^b-\int_a^b v\,du
+$$
+
+**对称性技巧**（特别省时间）：
+
+- $f$ 为奇函数：$\int_{-a}^{a}f(x)\,dx=0$
+- $f$ 为偶函数：$\int_{-a}^{a}f(x)\,dx=2\int_0^a f(x)\,dx$
+- 周期为 $T$：$\int_a^{a+T}f(x)\,dx=\int_0^T f(x)\,dx$
+- $\int_0^{\pi}xf(\sin x)\,dx=\frac{\pi}{2}\int_0^{\pi}f(\sin x)\,dx$
+
+**证（最后一条）.** 令 $x=\pi-t$：
+
+$$
+\int_0^{\pi}xf(\sin x)\,dx=\int_0^{\pi}(\pi-t)f(\sin t)\,dt=\pi\int_0^{\pi}f(\sin x)\,dx-\int_0^{\pi}xf(\sin x)\,dx
+$$
+
+移项即得。
+
+**华里士公式（点火公式）.**
+
+$$
+\int_0^{\frac{\pi}{2}}\sin^n x\,dx=\int_0^{\frac{\pi}{2}}\cos^n x\,dx=\begin{cases}\dfrac{(n-1)!!}{n!!}\cdot\dfrac{\pi}{2},& n\ \text{为偶数}\\[2mm]\dfrac{(n-1)!!}{n!!},& n\ \text{为奇数}\end{cases}
+$$
+
+其中 $!!$ 表示隔项相乘，约定 $0!!=1$。**推导**：从第 4 章的递推公式 $I_n=\frac{n-1}{n}I_{n-2}$ 出发，反复降到 $I_0=\frac{\pi}{2}$（偶）或 $I_1=1$（奇）。
+
+### 5.5 反常积分
+
+**无穷限反常积分.**
+
+$$
+\int_a^{+\infty}f(x)\,dx=\lim_{b\to+\infty}\int_a^b f(x)\,dx
+$$
+
+极限存在称收敛，否则发散。同理有 $(-\infty,b]$ 与 $(-\infty,+\infty)$ 的情形，后者要求两侧分别收敛。
+
+**无界函数反常积分.** 若 $f$ 在 $a$ 的右邻域内无界，定义
+
+$$
+\int_a^b f(x)\,dx=\lim_{\varepsilon\to 0^+}\int_{a+\varepsilon}^b f(x)\,dx
+$$
+
+奇点在内点时按奇点拆成两段分别判断。
+
+**$p$-积分的收敛性**（要记结论，也要会推）：
+
+$$
+\int_1^{+\infty}\frac{dx}{x^p}\ \text{当且仅当}\ p>1\ \text{收敛}
+$$
+
+$$
+\int_0^{1}\frac{dx}{x^p}\ \text{当且仅当}\ p<1\ \text{收敛}
+$$
+
+**推导（第一个）.** $p\neq 1$ 时
+
+$$
+\int_1^b\frac{dx}{x^p}=\frac{1}{1-p}\left(b^{1-p}-1\right)
+$$
+
+$b\to+\infty$ 时 $b^{1-p}$ 收敛于 $0$ 需要 $1-p<0$，即 $p>1$；$p=1$ 时积分为 $\ln b\to+\infty$，发散。第二个同理，把区间换成 $(0,1]$，结果是 $\frac{1}{1-p}\left(1-\varepsilon^{1-p}\right)$，需要 $p<1$。
+
+**常用结论.**
+
+$$
+\int_0^{+\infty}e^{-x}\,dx=1,\qquad \int_1^{+\infty}\frac{dx}{x(\ln x)^p}\ \text{当且仅当}\ p>1\ \text{收敛}
+$$
+
+定积分的几何与物理应用（面积、体积、弧长、功与压力）放到第 6 章单独整理，因为它们的难点在建模而不在计算。
+
+## 6. 定积分的应用
+
+这一章的公式不多，但每个都由"切一片微元、积分累加"得到。真正要练的是**把图形翻译成积分**：选哪个变量、微元长什么样、上下限是多少。
+
+### 6.1 元素法（微元法）
+
+用定积分求量 $U$ 的四个步骤：
+
+1. 选积分变量 $x$ 及其变化区间 $[a,b]$；
+2. 在小区间 $[x,x+dx]$ 上取微元 $dU$，要求 $dU$ 与 $\Delta U$ 只差一个比 $dx$ 高阶的无穷小；
+3. 把 $dU$ 写成 $f(x)dx$；
+4. 求定积分 $U=\int_a^b f(x)\,dx$。
+
+**理解.** 关键是"微元要选得对"：$dU$ 必须是量 $U$ 本身的增量形式，而不是随便乘个 $dx$。面积、体积、弧长、功、压力都是这样得到的。
 > 未完待续……（之后继续在这里更新）
