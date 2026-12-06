@@ -8,6 +8,16 @@ export interface ChangelogEntry {
 /** Add the newest site update at the top of this list. */
 export const changelog: ChangelogEntry[] = [
   {
+    date: '2026-12-06',
+    version: 'v1.9',
+    title: '博客文章新增微信、QQ 与微博分享',
+    items: [
+      '在博客文章详情页的 Share 板块新增微信、QQ、微博三个分享渠道按钮。',
+      '微信分享支持本地生成文章二维码扫码转发，点击「复制标题和链接」后自动关闭弹窗并弹出提示。',
+      'QQ 分享支持一键复制文章标题与链接，微博分享支持直接跳转微博分享页。',
+    ],
+  },
+  {
     date: '2026-11-08',
     version: 'v1.8',
     title: '首页加载与图片性能优化',

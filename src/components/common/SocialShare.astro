@@ -1,5 +1,6 @@
 ---
 import { Icon } from 'astro-icon/components';
+import { generateQrSvg } from '~/utils/qrcode';
 
 export interface Props {
   text: string;
@@ -8,13 +9,23 @@ export interface Props {
 }
 
 const { text, url, class: className = 'inline-block' } = Astro.props;
+
+function renderWeChatQrSvg(targetUrl: string | URL): string {
+  try {
+    return generateQrSvg(String(targetUrl));
+  } catch {
+    return '';
+  }
+}
+
+const wechatQrSvg = renderWeChatQrSvg(url);
 ---
 
 <aw-social-share class={className}>
   <span class="align-super font-bold text-slate-500 dark:text-slate-400">Share:</span>
   <button
     type="button"
-    class="ml-2 rtl:ml-0 rtl:mr-2"
+    class="ml-2 rtl:ml-0 rtl:mr-2 cursor-pointer"
     title="Twitter Share"
     aria-label="Twitter Share"
     data-aw-social-share="twitter"
@@ -27,7 +38,7 @@ const { text, url, class: className = 'inline-block' } = Astro.props;
   </button>
   <button
     type="button"
-    class="ml-2 rtl:ml-0 rtl:mr-2"
+    class="ml-2 rtl:ml-0 rtl:mr-2 cursor-pointer"
     title="Facebook Share"
     aria-label="Facebook Share"
     data-aw-social-share="facebook"
@@ -39,7 +50,7 @@ const { text, url, class: className = 'inline-block' } = Astro.props;
   </button>
   <button
     type="button"
-    class="ml-2 rtl:ml-0 rtl:mr-2"
+    class="ml-2 rtl:ml-0 rtl:mr-2 cursor-pointer"
     title="Linkedin Share"
     aria-label="Linkedin Share"
     data-aw-social-share="linkedin"
@@ -52,7 +63,7 @@ const { text, url, class: className = 'inline-block' } = Astro.props;
   </button>
   <button
     type="button"
-    class="ml-2 rtl:ml-0 rtl:mr-2"
+    class="ml-2 rtl:ml-0 rtl:mr-2 cursor-pointer"
     title="Whatsapp Share"
     aria-label="Whatsapp Share"
     data-aw-social-share="whatsapp"
@@ -65,7 +76,7 @@ const { text, url, class: className = 'inline-block' } = Astro.props;
   </button>
   <button
     type="button"
-    class="ml-2 rtl:ml-0 rtl:mr-2"
+    class="ml-2 rtl:ml-0 rtl:mr-2 cursor-pointer"
     title="Email Share"
     aria-label="Email Share"
     data-aw-social-share="mail"
@@ -76,34 +87,37 @@ const { text, url, class: className = 'inline-block' } = Astro.props;
       class="w-6 h-6 text-gray-400 dark:text-slate-500 hover:text-black dark:hover:text-slate-300"
     />
   </button>
-  <!-- QQ 分享按钮 -->
-<!-- <button
-  type="button"
-  class="ml-2 rtl:ml-0 rtl:mr-2 cursor-pointer share-button"
-  title="复制链接并分享到 QQ"
-  aria-label="复制链接并分享到 QQ"
-  data-url={url}
-  data-text={text}
->
-  <Icon
-    name="local:qq"
-    class="w-6 h-6 text-gray-400 dark:text-slate-500 hover:text-blue-500 dark:hover:text-blue-400 transition duration-150"
-  />
-</button>
-
-<button
-  type="button"
-  class="ml-2 rtl:ml-0 rtl:mr-2 cursor-pointer share-button"
-  title="复制链接并分享到微信"
-  aria-label="复制链接并分享到微信"
-  data-url={url}
-  data-text={text}
->
-  <Icon
-    name="local:wechat"
-    class="w-6 h-6 text-gray-400 dark:text-slate-500 hover:text-blue-500 dark:hover:text-blue-400 transition duration-150"
-  />
-</button> -->
+  <button
+    type="button"
+    class="ml-2 rtl:ml-0 rtl:mr-2 cursor-pointer"
+    title="微信分享"
+    aria-label="微信分享"
+    data-aw-social-share="wechat"
+    data-aw-url={url}
+    data-aw-text={text}
+    ><Icon name="wechat" class="w-6 h-6 text-gray-400 dark:text-slate-500 hover:text-black dark:hover:text-slate-300" />
+  </button>
+  <button
+    type="button"
+    class="ml-2 rtl:ml-0 rtl:mr-2 cursor-pointer"
+    title="复制链接并分享到 QQ"
+    aria-label="复制链接并分享到 QQ"
+    data-aw-social-share="qq"
+    data-aw-url={url}
+    data-aw-text={text}
+    ><Icon name="qq" class="w-6 h-6 text-gray-400 dark:text-slate-500 hover:text-black dark:hover:text-slate-300" />
+  </button>
+  <button
+    type="button"
+    class="ml-2 rtl:ml-0 rtl:mr-2 cursor-pointer"
+    title="分享到微博"
+    aria-label="分享到微博"
+    data-aw-social-share="weibo"
+    data-aw-url={url}
+    data-aw-text={text}
+    ><Icon name="weibo" class="w-6 h-6 text-gray-400 dark:text-slate-500 hover:text-black dark:hover:text-slate-300" />
+  </button>
+  <template data-aw-wechat-qr set:html={wechatQrSvg} />
 </aw-social-share>
 
 <script>
@@ -111,28 +125,181 @@ const { text, url, class: className = 'inline-block' } = Astro.props;
     facebook: (url) => `https://www.facebook.com/sharer.php?u=${url}`,
     twitter: (url, text) => `https://twitter.com/intent/tweet?url=${url}&text=${text}`,
     linkedin: (url, text) => `https://www.linkedin.com/shareArticle?mini=true&url=${url}&title=${text}`,
-    whatsapp: (_url, text) => `https://wa.me/?text=${text}%20${_url}`,
+    whatsapp: (url, text) => `https://wa.me/?text=${text}%20${url}`,
     mail: (url, text) => `mailto:?subject=%22${text}%22&body=${text}%20${url}`,
-    
+    weibo: (url, text) => `https://service.weibo.com/share/share.php?url=${url}&title=${text}`,
   };
 
+  let toastTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function showToast(message: string) {
+    const toast = document.getElementById('toast');
+    const toastText = document.getElementById('toast-text');
+    if (!toast || !toastText) return;
+
+    if (toastTimer !== undefined) clearTimeout(toastTimer);
+    toastText.textContent = message;
+    toast.classList.remove('opacity-0', 'translate-y-4');
+    toast.classList.add('opacity-100', 'translate-y-0');
+
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('opacity-100', 'translate-y-0');
+      toast.classList.add('opacity-0', 'translate-y-4');
+    }, 2200);
+  }
+
+  async function copyToClipboard(content: string): Promise<boolean> {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(content);
+        return true;
+      }
+    } catch {
+      // Fallback below when Clipboard API is unavailable.
+    }
+
+    const textarea = document.createElement('textarea');
+    textarea.value = content;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+
+    try {
+      return document.execCommand('copy');
+    } catch {
+      return false;
+    } finally {
+      document.body.removeChild(textarea);
+    }
+  }
+
   class AwSocialShare extends HTMLElement {
+    private activeModal: HTMLElement | null = null;
+    private keyHandler: ((e: KeyboardEvent) => void) | null = null;
+
     connectedCallback() {
+      if (this.dataset.bound) return;
+      this.dataset.bound = 'true';
+
       this.querySelectorAll<HTMLElement>('[data-aw-social-share]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const network = btn.getAttribute('data-aw-social-share') ?? '';
-          const url = encodeURIComponent(btn.getAttribute('data-aw-url') ?? '');
-          const text = encodeURIComponent(btn.getAttribute('data-aw-text') ?? '');
+          const rawUrl = btn.getAttribute('data-aw-url') || window.location.href;
+          const rawText = btn.getAttribute('data-aw-text') || document.title;
+
+          if (network === 'wechat') {
+            this.openWeChatModal(rawUrl, rawText);
+            return;
+          }
+
+          if (network === 'qq') {
+            void this.copyShareContent(rawText, rawUrl, '已复制标题和链接，快去 QQ 粘贴分享吧！');
+            return;
+          }
+
           const build = SHARE_URLS[network];
           if (!build) return;
 
           const link = document.createElement('a');
           link.target = '_blank';
           link.rel = 'noopener noreferrer';
-          link.href = build(url, text);
+          link.href = build(encodeURIComponent(rawUrl), encodeURIComponent(rawText));
           link.click();
         });
       });
+    }
+
+    disconnectedCallback() {
+      this.closeWeChatModal();
+    }
+
+    private async copyShareContent(title: string, url: string, successMessage: string) {
+      const ok = await copyToClipboard(`${title}\n${url}`);
+      showToast(ok ? successMessage : '复制失败，请手动复制地址栏链接');
+    }
+
+    private openWeChatModal(url: string, title: string) {
+      this.closeWeChatModal();
+
+      const overlay = document.createElement('div');
+      overlay.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-label', '微信扫码分享');
+
+      const card = document.createElement('div');
+      card.className =
+        'relative w-full max-w-xs rounded-2xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 text-center shadow-2xl';
+
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className =
+        'absolute top-3 right-3 inline-flex h-8 w-8 items-center justify-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-slate-800 dark:hover:text-slate-200 cursor-pointer';
+      closeBtn.setAttribute('aria-label', '关闭');
+      closeBtn.textContent = '✕';
+      closeBtn.addEventListener('click', () => this.closeWeChatModal());
+
+      const heading = document.createElement('h3');
+      heading.className = 'text-base font-bold text-slate-900 dark:text-white';
+      heading.textContent = '分享到微信';
+
+      const desc = document.createElement('p');
+      desc.className = 'mt-1 text-xs text-slate-500 dark:text-slate-400';
+      desc.textContent = '打开微信「扫一扫」，点击右上角即可转发';
+
+      card.append(closeBtn, heading, desc);
+
+      const qrTemplate = this.querySelector<HTMLTemplateElement>('template[data-aw-wechat-qr]');
+      const qrClone = qrTemplate?.content.cloneNode(true);
+      if (qrClone && qrTemplate && qrTemplate.innerHTML.trim().length > 0) {
+        const qrBox = document.createElement('div');
+        qrBox.className =
+          'mx-auto mt-4 inline-flex items-center justify-center rounded-xl bg-white p-2.5 ring-1 ring-gray-200 dark:ring-slate-700';
+        qrBox.appendChild(qrClone);
+        card.appendChild(qrBox);
+      }
+
+      const titlePreview = document.createElement('p');
+      titlePreview.className = 'mt-3 line-clamp-2 text-xs font-medium text-slate-700 dark:text-slate-300';
+      titlePreview.textContent = title;
+      card.appendChild(titlePreview);
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className =
+        'mt-4 w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white transition cursor-pointer';
+      copyBtn.textContent = '复制标题和链接';
+      copyBtn.addEventListener('click', async () => {
+        await this.copyShareContent(title, url, '已复制标题和链接，可在微信中粘贴分享！');
+        this.closeWeChatModal();
+      });
+      card.appendChild(copyBtn);
+
+      overlay.appendChild(card);
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) this.closeWeChatModal();
+      });
+
+      this.keyHandler = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') this.closeWeChatModal();
+      };
+      document.addEventListener('keydown', this.keyHandler);
+      document.body.appendChild(overlay);
+      this.activeModal = overlay;
+      closeBtn.focus();
+    }
+
+    private closeWeChatModal() {
+      if (this.activeModal) {
+        this.activeModal.remove();
+        this.activeModal = null;
+      }
+      if (this.keyHandler) {
+        document.removeEventListener('keydown', this.keyHandler);
+        this.keyHandler = null;
+      }
     }
   }
 
@@ -146,4 +313,3 @@ const { text, url, class: className = 'inline-block' } = Astro.props;
     display: inline-block;
   }
 </style>
-
