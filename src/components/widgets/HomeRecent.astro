@@ -91,7 +91,7 @@ const postDate = post ? formatLocalizedDate(post.publishDate, locale) : '';
             moment ? (
               <>
                 <time datetime={moment.date.toISOString()} class="text-xs text-muted dark:text-slate-400">
-                  {formatMomentDate(moment.date)}
+                  {formatLocalizedDate(moment.date, locale) || formatMomentDate(moment.date)}
                 </time>
                 <p class="mt-2 line-clamp-3 text-base leading-relaxed text-default dark:text-slate-300">
                   {moment.text || t('home.momentFallback')}
@@ -252,4 +252,5 @@ const postDate = post ? formatLocalizedDate(post.publishDate, locale) : '';
 
   setupHomeRecent();
   document.addEventListener('astro:page-load', setupHomeRecent);
+  document.addEventListener('astro:after-swap', setupHomeRecent);
 </script>
