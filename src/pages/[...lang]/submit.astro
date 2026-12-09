@@ -1,17 +1,29 @@
 ---
 import Layout from '~/layouts/PageLayout.astro';
 import Icon from 'node_modules/astro-icon/components/Icon.astro';
+import { getLocaleStaticPaths } from '~/i18n/config';
+import { resolveLocaleParam, useTranslations } from '~/i18n/utils';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return getLocaleStaticPaths();
+}
+
+const locale = resolveLocaleParam(Astro.params.lang);
+const t = useTranslations(locale);
+
 const metadata = {
-  title: '用户投稿',
-  description: '欢迎分享你的文章、技术经验、学习记录或有趣想法。请按照投稿页面的格式填写信息并发送，审核通过后内容将发布到 MobellSite 博客。',
+  title: t('submit.title'),
+  description: t('submit.subtitle'),
 };
 ---
 
 <Layout metadata={metadata}>
   <section class="px-6 py-12 max-w-7xl mx-auto min-h-[60vh]">
     <div class="text-center mb-8">
-    <h1 class="text-3xl font-bold mb-2 text-center text-heading">请输入您的信息</h1>
-    <p class="text-center text-gray-500 mb-8">按照格式发送邮件，期待您的投稿！</p>
+    <h1 class="text-3xl font-bold mb-2 text-center text-heading">{t('submit.title')}</h1>
+    <p class="text-center text-gray-500 mb-8">{t('submit.subtitle')}</p>
     </div>
 
     <!-- 🟢 核心：左右两栏网格布局 (大屏分两列，手机端单列) -->

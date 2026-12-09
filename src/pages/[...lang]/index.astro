@@ -1,21 +1,28 @@
 ---
 import Layout from '~/layouts/PageLayout.astro';
-import { getPermalink, getBlogPermalink } from '../utils/permalinks';
+import { getBlogPermalink } from '~/utils/permalinks';
 import Hero from '~/components/widgets/Hero.astro';
 import HomeRecent from '~/components/widgets/HomeRecent.astro';
 import StructuredData from '~/components/common/StructuredData.astro';
-import { SITE, METADATA, I18N } from 'astrowind:config';
+import { SITE, METADATA } from 'astrowind:config';
 import favIconSvg from '~/assets/favicons/favicon.svg';
+import { getLocaleStaticPaths, LOCALE_META } from '~/i18n/config';
+import { getLocalizedPath, resolveLocaleParam, useTranslations } from '~/i18n/utils';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return getLocaleStaticPaths();
+}
+
+const locale = resolveLocaleParam(Astro.params.lang);
+const t = useTranslations(locale);
 
 const metadata = {
-  title: 'MobellSite',
+  title: SITE?.name || 'MobellSite',
   ignoreTitleTemplate: true,
 };
 
-// Structured data for the site and its publisher, built only from
-// `src/config.yaml` (`site.name`, `site.site`, `metadata.twitter.handle`), so
-// it is correct for any site made with the template. Blog posts add
-// BlogPosting on their own; the FAQs widget adds FAQPage.
 const organizationId = `${SITE?.site}/#organization`;
 const structuredData = [
   {
@@ -24,7 +31,7 @@ const structuredData = [
     '@id': `${SITE?.site}/#website`,
     name: SITE?.name,
     url: SITE?.site,
-    inLanguage: I18N?.language,
+    inLanguage: LOCALE_META[locale].htmlLang,
     publisher: { '@id': organizationId },
   },
   {
@@ -42,33 +49,30 @@ const structuredData = [
 <Layout metadata={metadata}>
   <StructuredData slot="head" schema={structuredData} />
 
-  <!-- Hero Widget ******************* -->
-
   <Hero
-    tagline="欢迎！"
+    tagline={t('home.tagline')}
     actions={[
       {
-        text: '关于',
-        href: getPermalink('/aboutme'),
+        text: t('home.about'),
+        href: getLocalizedPath('/aboutme/', locale),
       },
       {
         variant: 'primary',
-        text: '博客',
-        href: getBlogPermalink(),
+        text: t('home.blog'),
+        href: getLocalizedPath(getBlogPermalink(), locale),
       },
       {
         variant: 'tertiary',
-        text: '动态',
-        href: '/moments/',
-        
+        text: t('home.moments'),
+        href: getLocalizedPath('/moments/', locale),
       },
     ]}
   >
-    <Fragment slot="title"> This is a website modified by Mobell. </Fragment>
+    <Fragment slot="title">{t('home.title')}</Fragment>
 
     <Fragment slot="subtitle">
-      <span class="block mb-1 sm:hidden font-bold text-blue-600">功能仍在改进中~.</span>
-      你可以在这里找到blog，之后或许我会添加一点新内容？
+      <span class="block mb-1 sm:hidden font-bold text-blue-600">{t('home.mobileHint')}</span>
+      {t('home.subtitle')}
     </Fragment>
   </Hero>
 

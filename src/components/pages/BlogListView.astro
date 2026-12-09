@@ -1,0 +1,67 @@
+---
+import Layout from '~/layouts/PageLayout.astro';
+import BlogList from '~/components/blog/List.astro';
+import Headline from '~/components/blog/Headline.astro';
+import Pagination from '~/components/blog/Pagination.astro';
+import Newsletter from '~/components/widgets/Newsletter.astro';
+import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
+import { getBlogPermalink } from '~/utils/permalinks';
+import { blogListRobots } from '~/utils/blog';
+import { getLocaleFromUrl, getLocalizedPath, useTranslations } from '~/i18n/utils';
+import type { Post } from '~/types';
+import type { Page } from 'astro';
+
+export interface Props {
+  page: Page<Post>;
+}
+
+const { page } = Astro.props;
+const locale = getLocaleFromUrl(Astro.url);
+const t = useTranslations(locale);
+const currentPage = page.currentPage ?? 1;
+
+const breadcrumbs = [
+  { text: t('common.home'), href: getLocalizedPath('/', locale) },
+  ...(currentPage > 1
+    ? [
+        { text: t('blog.title'), href: getLocalizedPath(getBlogPermalink(), locale) },
+        { text: t('blog.page', { page: currentPage }) },
+      ]
+    : [{ text: t('blog.title') }]),
+];
+
+const metadata = {
+  title: `${t('blog.title')}${currentPage > 1 ? ` — ${t('blog.page', { page: currentPage })}` : ''}`,
+  description: t('blog.subtitle'),
+  robots: {
+    index: blogListRobots?.index && currentPage === 1,
+    follow: blogListRobots?.follow,
+  },
+  openGraph: {
+    type: 'blog',
+  },
+};
+---
+
+<Layout metadata={metadata}>
+  <Fragment slot="head">
+    {page.url.prev && <link rel="prev" href={page.url.prev} />}
+    {page.url.next && <link rel="next" href={page.url.next} />}
+  </Fragment>
+  <Breadcrumbs bar items={breadcrumbs} />
+  <section class="px-6 sm:px-6 py-12 sm:py-16 lg:py-20 mx-auto max-w-4xl">
+    <Headline subtitle={t('blog.subtitle')}>
+      {t('blog.title')}
+    </Headline>
+    <BlogList posts={page.data} />
+    <Pagination prevUrl={page.url.prev} nextUrl={page.url.next} />
+  </section>
+  <Newsletter
+    tagline={t('blog.newsletterTagline')}
+    title={t('blog.newsletterTitle')}
+    subtitle={t('blog.newsletterSubtitle')}
+    button={t('blog.newsletterButton')}
+    disclaimer={t('blog.newsletterDisclaimer')}
+    classes={{ container: 'max-w-4xl' }}
+  />
+</Layout>

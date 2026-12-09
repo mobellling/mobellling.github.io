@@ -4,6 +4,8 @@ import '~/assets/styles/tailwind.css';
 import { Font } from 'astro:assets';
 
 import { I18N } from 'astrowind:config';
+import { LOCALE_META } from '~/i18n/config';
+import { getAlternateLinks, getLocaleFromUrl } from '~/i18n/utils';
 
 import CommonMeta from '~/components/common/CommonMeta.astro';
 import Favicons from '~/components/Favicons.astro';
@@ -28,13 +30,22 @@ export interface Props {
 }
 
 const { metadata = {} } = Astro.props;
-const { language, textDirection } = I18N;
+const { textDirection } = I18N;
+const locale = getLocaleFromUrl(Astro.url);
+const htmlLang = LOCALE_META[locale].htmlLang;
+const alternateLinks = getAlternateLinks(Astro.url.pathname);
 ---
 
 <!doctype html>
-<html lang={language} dir={textDirection} class="2xl:text-[20px]">
+<html lang={htmlLang} dir={textDirection} class="2xl:text-[20px]">
   <head>
     <CommonMeta />
+    {
+      alternateLinks.map(({ hreflang, href }) => (
+        <link rel="alternate" hreflang={hreflang} href={href} />
+      ))
+    }
+    <link rel="alternate" hreflang="x-default" href={alternateLinks[0]?.href} />
     <Favicons />
     <Font cssVariable="--font-inter" preload />
     <CustomStyles />

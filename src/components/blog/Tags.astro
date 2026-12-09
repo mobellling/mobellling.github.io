@@ -1,5 +1,6 @@
 ---
 import { getPermalink } from '~/utils/permalinks';
+import { getLocaleFromUrl, getLocalizedPath } from '~/i18n/utils';
 
 import { APP_BLOG } from 'astrowind:config';
 import type { Post } from '~/types';
@@ -12,6 +13,7 @@ export interface Props {
 }
 
 const { tags, class: className = 'text-sm', title = undefined, isCategory = false } = Astro.props;
+const locale = getLocaleFromUrl(Astro.url);
 ---
 
 {
@@ -29,7 +31,7 @@ const { tags, class: className = 'text-sm', title = undefined, isCategory = fals
               tag.title
             ) : (
               <a
-                href={getPermalink(tag.slug, isCategory ? 'category' : 'tag')}
+                href={getLocalizedPath(getPermalink(tag.slug, isCategory ? 'category' : 'tag'), locale)}
                 class="text-muted dark:text-slate-300 hover:text-primary dark:hover:text-gray-200"
               >
                 {tag.title}

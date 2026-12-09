@@ -1,0 +1,119 @@
+---
+import { Icon } from 'astro-icon/components';
+import { LOCALE_META, SUPPORTED_LOCALES } from '~/i18n/config';
+import { getLocaleFromUrl, switchLocalePath, useTranslations } from '~/i18n/utils';
+
+const locale = getLocaleFromUrl(Astro.url);
+const currentMeta = LOCALE_META[locale];
+const t = useTranslations(locale);
+const currentPathname = Astro.url.pathname;
+---
+
+<div class="relative inline-block text-left" data-aw-lang-switcher>
+  <button
+    type="button"
+    class="text-muted dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm px-2.5 py-2 inline-flex items-center gap-1.5 transition-colors"
+    aria-label={t('nav.langSwitch')}
+    aria-expanded="false"
+    aria-haspopup="true"
+    data-lang-toggle
+  >
+    <Icon name="tabler:world" class="w-5 h-5" />
+    <span class="hidden sm:inline text-xs font-semibold tracking-wide">{currentMeta.shortLabel}</span>
+    <Icon name="tabler:chevron-down" class="w-3.5 h-3.5 opacity-70" />
+  </button>
+
+  <div
+    class="hidden absolute right-0 mt-2 w-40 origin-top-right rounded-xl bg-white dark:bg-slate-900 shadow-lg ring-1 ring-black/5 dark:ring-white/10 py-1.5 z-50 backdrop-blur-md"
+    role="menu"
+    aria-orientation="vertical"
+    data-lang-menu
+  >
+    {
+      SUPPORTED_LOCALES.map((loc) => {
+        const meta = LOCALE_META[loc];
+        const href = switchLocalePath(currentPathname, loc);
+        const isCurrent = loc === locale;
+        return (
+          <a
+            href={href}
+            hreflang={meta.htmlLang}
+            lang={meta.htmlLang}
+            role="menuitem"
+            data-lang-option={loc}
+            class:list={[
+              'flex items-center justify-between px-3.5 py-2 text-sm transition-colors',
+              isCurrent
+                ? 'bg-primary/10 text-primary font-semibold'
+                : 'text-default dark:text-slate-200 hover:bg-gray-100 dark:hover:bg-slate-800',
+            ]}
+          >
+            <span>{meta.label}</span>
+            {isCurrent && <Icon name="tabler:check" class="w-4 h-4 text-primary" />}
+          </a>
+        );
+      })
+    }
+  </div>
+</div>
+
+<script>
+  const SUPPORTED = ['zh-CN', 'en', 'zh-TW', 'ja', 'fr', 'de', 'ru'];
+  const DEFAULT_LOC = 'zh-CN';
+
+  const buildSwitchPath = (pathname: string, targetLocale: string) => {
+    const segments = pathname.split('/').filter(Boolean);
+    const rest =
+      segments.length > 0 && segments[0] !== DEFAULT_LOC && SUPPORTED.includes(segments[0])
+        ? segments.slice(1).join('/')
+        : segments.join('/');
+    const prefix = targetLocale === DEFAULT_LOC ? '' : `/${targetLocale}`;
+    if (!rest) return prefix ? `${prefix}/` : '/';
+    return `${prefix}/${rest}/`.replace(/\/+$/, '/');
+  };
+
+  const setupLangSwitchers = () => {
+    const currentPath = window.location.pathname;
+    document.querySelectorAll<HTMLElement>('[data-aw-lang-switcher]').forEach((root) => {
+      root.querySelectorAll<HTMLAnchorElement>('[data-lang-option]').forEach((a) => {
+        const loc = a.dataset.langOption;
+        if (loc) a.href = buildSwitchPath(currentPath, loc);
+      });
+
+      if (root.dataset.bound === 'true') return;
+      root.dataset.bound = 'true';
+
+      const toggle = root.querySelector<HTMLButtonElement>('[data-lang-toggle]');
+      const menu = root.querySelector<HTMLElement>('[data-lang-menu]');
+      if (!toggle || !menu) return;
+
+      const close = () => {
+        menu.classList.add('hidden');
+        toggle.setAttribute('aria-expanded', 'false');
+      };
+
+      toggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = menu.classList.contains('hidden');
+        document.querySelectorAll<HTMLElement>('[data-lang-menu]').forEach((m) => m.classList.add('hidden'));
+        if (willOpen) {
+          menu.classList.remove('hidden');
+          toggle.setAttribute('aria-expanded', 'true');
+        } else {
+          close();
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!root.contains(e.target as Node)) close();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') close();
+      });
+    });
+  };
+
+  setupLangSwitchers();
+  document.addEventListener('astro:page-load', setupLangSwitchers);
+</script>

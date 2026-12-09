@@ -4,7 +4,17 @@ import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
 import Headline from '~/components/blog/Headline.astro';
 import { fetchPosts } from '~/utils/blog';
 import { getPermalink } from '~/utils/permalinks';
-import { getFormattedDate } from '~/utils/utils';
+import { getLocaleStaticPaths } from '~/i18n/config';
+import { formatLocalizedDate, getLocalizedPath, resolveLocaleParam, useTranslations } from '~/i18n/utils';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return getLocaleStaticPaths();
+}
+
+const locale = resolveLocaleParam(Astro.params.lang);
+const t = useTranslations(locale);
 
 const posts = await fetchPosts();
 const groups = posts.reduce(
@@ -20,15 +30,22 @@ const groups = posts.reduce(
 );
 
 const metadata = {
-  title: '归档',
-  description: 'MobellSite 博客文章归档页，按照年份和月份整理已经发布的技术文章、学习笔记与个人记录，方便从时间线回顾所有公开内容。',
+  title: t('archive.title'),
+  description: t('archive.subtitle'),
 };
 ---
 
 <Layout metadata={metadata}>
-  <Breadcrumbs bar items={[{ text: '主页', href: getPermalink('/') }, { text: '其他' }, { text: '归档' }]} />
+  <Breadcrumbs
+    bar
+    items={[
+      { text: t('common.home'), href: getLocalizedPath('/', locale) },
+      { text: t('nav.other') },
+      { text: t('archive.title') },
+    ]}
+  />
   <section class="mx-auto max-w-4xl px-6 py-12 sm:py-16 lg:py-20">
-    <Headline subtitle="按时间顺序，回看写过的每一篇文章">归档</Headline>
+    <Headline subtitle={t('archive.subtitle')}>{t('archive.title')}</Headline>
 
     <div class="mt-10 space-y-10">
       {
@@ -39,18 +56,18 @@ const metadata = {
                 {group.month}
               </h2>
               <span class="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
-                {group.posts.length} 篇
+                {group.posts.length}
               </span>
             </div>
             <div class="site-surface divide-y divide-gray-200/70 overflow-hidden rounded-[var(--aw-radius-card)] border dark:divide-slate-700/70">
               {group.posts.map((post) => (
                 <a
                   class="group flex flex-col gap-2 px-5 py-4 transition hover:bg-primary/5 sm:flex-row sm:items-center sm:justify-between sm:px-6"
-                  href={getPermalink(post.permalink, 'post')}
+                  href={getLocalizedPath(getPermalink(post.permalink, 'post'), locale)}
                 >
                   <span class="font-medium text-heading transition group-hover:text-primary">{post.title}</span>
                   <time datetime={post.publishDate.toISOString()} class="shrink-0 text-sm text-muted">
-                    {getFormattedDate(post.publishDate)}
+                    {formatLocalizedDate(post.publishDate, locale)}
                   </time>
                 </a>
               ))}

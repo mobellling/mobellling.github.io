@@ -1,17 +1,20 @@
 ---
-import { getPermalink, getAsset } from '~/utils/permalinks';
+import { getAsset } from '~/utils/permalinks';
 import { formatMomentDate, type Moment } from '~/utils/moments';
+import { formatLocalizedDate, getLocaleFromUrl, getLocalizedPath, useTranslations } from '~/i18n/utils';
 
 export interface Props {
   moment: Moment;
 }
 
 const { moment } = Astro.props;
+const locale = getLocaleFromUrl(Astro.url);
+const t = useTranslations(locale);
 const Content = moment.Content;
 const images = moment.images
   .map((image) => (image.startsWith('http://') || image.startsWith('https://') ? image : getAsset(image)))
   .filter(Boolean);
-const permalink = getPermalink(`/moments/${moment.id}/`);
+const permalink = getLocalizedPath(`/moments/${moment.id}/`, locale);
 ---
 
 <article
@@ -19,10 +22,10 @@ const permalink = getPermalink(`/moments/${moment.id}/`);
 >
   <header class="flex items-center gap-2 text-sm text-muted dark:text-slate-400">
     <time datetime={moment.date.toISOString()} class="inline-flex items-center gap-1">
-      {formatMomentDate(moment.date)}
+      {formatLocalizedDate(moment.date, locale) || formatMomentDate(moment.date)}
     </time>
     <span aria-hidden="true">·</span>
-    <span>动态</span>
+    <span>{t('moments.title')}</span>
   </header>
 
   <div class="mt-3 prose prose-lg max-w-none dark:prose-invert prose-p:my-2 prose-a:text-primary dark:prose-a:text-blue-400">
@@ -60,9 +63,9 @@ const permalink = getPermalink(`/moments/${moment.id}/`);
     <a
       href={permalink}
       class="inline-flex items-center gap-1 text-primary dark:text-blue-400 hover:underline"
-      aria-label="查看这条动态并留言"
+      aria-label={t('home.momentAction')}
     >
-      查看与留言
+      {t('home.momentAction')}
       <span aria-hidden="true">→</span>
     </a>
   </footer>

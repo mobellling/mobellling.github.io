@@ -9,16 +9,17 @@ import type { Post } from '~/types';
 
 import { getPermalink } from '~/utils/permalinks';
 import { findImage } from '~/utils/images';
-import { getFormattedDate } from '~/utils/utils';
+import { formatLocalizedDate, getLocaleFromUrl, getLocalizedPath } from '~/i18n/utils';
 
 export interface Props {
   post: Post;
 }
 
 const { post } = Astro.props;
+const locale = getLocaleFromUrl(Astro.url);
 const image = (await findImage(post.image)) as ImageMetadata | undefined;
 
-const link = APP_BLOG?.post?.isEnabled ? getPermalink(post.permalink, 'post') : '';
+const link = APP_BLOG?.post?.isEnabled ? getLocalizedPath(getPermalink(post.permalink, 'post'), locale) : '';
 ---
 
 <article
@@ -72,7 +73,7 @@ const link = APP_BLOG?.post?.isEnabled ? getPermalink(post.permalink, 'post') : 
         <span class="text-sm">
           <Icon name="tabler:clock" class="w-3.5 h-3.5 inline-block -mt-0.5 dark:text-gray-400" />
           <time datetime={post.publishDate.toISOString()} class="inline-block"
-            >{getFormattedDate(post.publishDate)}</time
+            >{formatLocalizedDate(post.publishDate, locale)}</time
           >
           {
             post.author && (
@@ -88,7 +89,7 @@ const link = APP_BLOG?.post?.isEnabled ? getPermalink(post.permalink, 'post') : 
               <>
                 {' '}
                 ·{' '}
-                <a class="hover:underline" href={getPermalink(post.category.slug, 'category')}>
+                <a class="hover:underline" href={getLocalizedPath(getPermalink(post.category.slug, 'category'), locale)}>
                   {post.category.title}
                 </a>
               </>

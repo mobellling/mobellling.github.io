@@ -6,6 +6,10 @@ import { findLatestPosts } from '~/utils/blog';
 import { findImage } from '~/utils/images';
 import { formatMomentDate, getPublishedMoments } from '~/utils/moments';
 import { getAsset, getBlogPermalink, getPermalink } from '~/utils/permalinks';
+import { formatLocalizedDate, getLocaleFromUrl, getLocalizedPath, useTranslations } from '~/i18n/utils';
+
+const locale = getLocaleFromUrl(Astro.url);
+const t = useTranslations(locale);
 
 const [moments, posts] = await Promise.all([getPublishedMoments(), findLatestPosts({ count: 1 })]);
 const moment = moments[0] || null;
@@ -27,11 +31,7 @@ const optimizeRecentImage = (image: string | null): string | null => {
 const recentMomentImage = optimizeRecentImage(momentImage);
 const recentPostImage = typeof postImage === 'string' ? optimizeRecentImage(postImage) : postImage;
 
-const postDate = post
-  ? new Intl.DateTimeFormat('zh-CN', { year: 'numeric', month: 'long', day: 'numeric' }).format(
-      new Date(post.publishDate)
-    )
-  : '';
+const postDate = post ? formatLocalizedDate(post.publishDate, locale) : '';
 ---
 
 <WidgetWrapper id="recent" containerClass="max-w-5xl !py-8 md:!py-10 lg:!py-12">
@@ -43,21 +43,21 @@ const postDate = post
       aria-controls="recent-content"
       aria-expanded="false"
     >
-      <p class="text-sm font-semibold uppercase tracking-wide text-primary">Recent</p>
+      <p class="text-sm font-semibold uppercase tracking-wide text-primary">{t('home.recentEyebrow')}</p>
       <h2 class="font-heading text-3xl font-bold tracking-tight transition-colors group-hover:text-primary sm:text-4xl">
-        最近
+        {t('home.recentTitle')}
       </h2>
     </button>
     <div id="recent-links" class="flex gap-5 text-sm font-medium" hidden>
-      <a class="text-primary hover:underline" href={getPermalink('/moments/')}>全部动态 →</a>
-      <a class="text-primary hover:underline" href={getBlogPermalink()}>全部文章 →</a>
+      <a class="text-primary hover:underline" href={getLocalizedPath('/moments/', locale)}>{t('home.allMoments')}</a>
+      <a class="text-primary hover:underline" href={getLocalizedPath(getBlogPermalink(), locale)}>{t('home.allPosts')}</a>
     </div>
   </div>
 
   <div id="recent-content" class="recent-content" aria-hidden="true">
     <div class="grid gap-5 md:grid-cols-2">
       <a
-        href={moment?.url || getPermalink('/moments/')}
+        href={getLocalizedPath(moment?.url || '/moments/', locale)}
         class="card-surface interactive-lift group flex flex-col overflow-hidden rounded-2xl"
       >
         <div class="relative aspect-[16/8] overflow-hidden bg-gray-100 dark:bg-slate-800">
@@ -65,7 +65,7 @@ const postDate = post
             recentMomentImage ? (
               <img
                 src={recentMomentImage}
-                alt={moment?.text || '最新动态'}
+                alt={moment?.text || t('home.latestMomentAlt')}
                 width="900"
                 height="506"
                 class="h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.02]"
@@ -82,7 +82,7 @@ const postDate = post
           <span
             class="absolute left-4 top-4 rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium text-gray-700 shadow-sm backdrop-blur dark:bg-slate-900/80 dark:text-slate-200"
           >
-            动态
+            {t('home.momentBadge')}
           </span>
         </div>
 
@@ -94,27 +94,27 @@ const postDate = post
                   {formatMomentDate(moment.date)}
                 </time>
                 <p class="mt-2 line-clamp-3 text-base leading-relaxed text-default dark:text-slate-300">
-                  {moment.text || '分享了一张图片。'}
+                  {moment.text || t('home.momentFallback')}
                 </p>
               </>
             ) : (
               <>
-                <p class="text-base font-medium text-default dark:text-slate-200">还没有动态</p>
+                <p class="text-base font-medium text-default dark:text-slate-200">{t('home.momentEmptyTitle')}</p>
                 <p class="mt-1 text-sm leading-relaxed text-muted dark:text-slate-400">
-                  第一条日常，可能是一张照片，也可能只是一句话。
+                  {t('home.momentEmptyDesc')}
                 </p>
               </>
             )
           }
           <span class="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary">
-            {moment ? '查看与留言' : '去动态页看看'}
+            {moment ? t('home.momentAction') : t('home.momentActionEmpty')}
             <span aria-hidden="true">→</span>
           </span>
         </div>
       </a>
 
       <a
-        href={post ? getPermalink(post.permalink, 'post') : getBlogPermalink()}
+        href={getLocalizedPath(post ? getPermalink(post.permalink, 'post') : getBlogPermalink(), locale)}
         class="card-surface interactive-lift group flex flex-col overflow-hidden rounded-2xl"
       >
         <div class="relative aspect-[16/8] overflow-hidden bg-gray-100 dark:bg-slate-800">
@@ -122,7 +122,7 @@ const postDate = post
             recentPostImage ? (
               <Image
                 src={recentPostImage}
-                alt={post?.title || '最新文章'}
+                alt={post?.title || t('home.postBadge')}
                 class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
                 widths={[400, 900]}
                 width={900}
@@ -142,7 +142,7 @@ const postDate = post
           <span
             class="absolute left-4 top-4 rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium text-gray-700 shadow-sm backdrop-blur dark:bg-slate-900/80 dark:text-slate-200"
           >
-            文章
+            {t('home.postBadge')}
           </span>
         </div>
 
@@ -164,11 +164,11 @@ const postDate = post
                 )}
               </>
             ) : (
-              <p class="text-base font-medium text-default dark:text-slate-200">还没有文章</p>
+              <p class="text-base font-medium text-default dark:text-slate-200">{t('home.postEmptyTitle')}</p>
             )
           }
           <span class="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary">
-            阅读全文 <span aria-hidden="true">→</span>
+            {t('home.postAction')} <span aria-hidden="true">→</span>
           </span>
         </div>
       </a>

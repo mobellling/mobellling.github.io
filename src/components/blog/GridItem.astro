@@ -6,15 +6,17 @@ import Image from '~/components/common/Image.astro';
 
 import { findImage } from '~/utils/images';
 import { getPermalink } from '~/utils/permalinks';
+import { getLocaleFromUrl, getLocalizedPath } from '~/i18n/utils';
 
 export interface Props {
   post: Post;
 }
 
 const { post } = Astro.props;
+const locale = getLocaleFromUrl(Astro.url);
 const image = await findImage(post.image);
 
-const link = APP_BLOG?.post?.isEnabled ? getPermalink(post.permalink, 'post') : '';
+const link = APP_BLOG?.post?.isEnabled ? getLocalizedPath(getPermalink(post.permalink, 'post'), locale) : '';
 ---
 
 <article class="mb-6 transition">

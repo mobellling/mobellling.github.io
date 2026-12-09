@@ -2,19 +2,36 @@
 import Layout from '~/layouts/PageLayout.astro';
 import Breadcrumbs from '~/components/common/Breadcrumbs.astro';
 import Headline from '~/components/blog/Headline.astro';
-import { getPermalink } from '~/utils/permalinks';
 import { changelog } from '~/data/changelog';
+import { getLocaleStaticPaths } from '~/i18n/config';
+import { getLocalizedPath, resolveLocaleParam, useTranslations } from '~/i18n/utils';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return getLocaleStaticPaths();
+}
+
+const locale = resolveLocaleParam(Astro.params.lang);
+const t = useTranslations(locale);
 
 const metadata = {
-  title: '更新日志',
-  description: 'MobellSite 更新日志，按时间记录网站功能、页面设计、内容结构和部署配置的变化，帮助你了解这个个人网站从搭建到持续改进的过程。',
+  title: t('changelog.title'),
+  description: t('changelog.subtitle'),
 };
 ---
 
 <Layout metadata={metadata}>
-  <Breadcrumbs bar items={[{ text: '主页', href: getPermalink('/') }, { text: '其他' }, { text: '更新日志' }]} />
+  <Breadcrumbs
+    bar
+    items={[
+      { text: t('common.home'), href: getLocalizedPath('/', locale) },
+      { text: t('nav.other') },
+      { text: t('changelog.title') },
+    ]}
+  />
   <section class="mx-auto max-w-3xl px-6 py-12 sm:py-16 lg:py-20">
-    <Headline subtitle="记录每一次改变，也保留一路走来的痕迹">更新日志</Headline>
+    <Headline subtitle={t('changelog.subtitle')}>{t('changelog.title')}</Headline>
 
     <div
       class="relative mt-10 space-y-8 before:absolute before:bottom-2 before:left-[0.4375rem] before:top-2 before:w-px before:bg-primary/20"

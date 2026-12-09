@@ -1,18 +1,28 @@
 ---
 import Layout from '~/layouts/PageLayout.astro';
+import { getLocaleStaticPaths } from '~/i18n/config';
+import { resolveLocaleParam, useTranslations } from '~/i18n/utils';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return getLocaleStaticPaths();
+}
+
+const locale = resolveLocaleParam(Astro.params.lang);
+const t = useTranslations(locale);
 
 const metadata = {
-  title: '友链',
-  description: '这里收录朋友们的个人博客、技术站点与推荐链接，方便彼此发现和交流。欢迎先通过联系页面沟通，再申请加入 MobellSite 的友链列表。',
+  title: t('friends.title'),
+  description: t('friends.subtitle'),
 };
 
-// 友链数据列表：你可以在这里自由增减你的朋友
 const friends = [
   {
     name: 'Neon',
     description: 'Bonjour!',
-    url: 'https://neonmz.github.io/', // 替换为对方的博客链接
-    avatar: 'https://neonmz.github.io/avatar.jpg', // 替换为对方的头像图片链接
+    url: 'https://neonmz.github.io/',
+    avatar: 'https://neonmz.github.io/avatar.jpg',
   },
   {
     name: 'DreamCloudXi',
@@ -20,41 +30,36 @@ const friends = [
     url: 'https://dreamcloudxi.github.io/',
     avatar: 'https://avatars.githubusercontent.com/u/348109631?v=4',
   },
-  // 可以在这里继续添加更多友链...
 ];
 ---
 
 <Layout metadata={metadata}>
   <section class="px-6 py-12 max-w-5xl mx-auto min-h-[70vh]">
-    
-    <!-- 顶部标题横幅区（呼应截图样式） -->
-    <div class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border border-gray-100 dark:border-slate-700/80 rounded-3xl p-8 mb-10 shadow-sm">
+    <div
+      class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border border-gray-100 dark:border-slate-700/80 rounded-3xl p-8 mb-10 shadow-sm"
+    >
       <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mb-3">
-        友链
+        {t('friends.title')}
       </h1>
       <p class="text-gray-600 dark:text-gray-300 text-base">
-        朋友们的博客和推荐站点
+        {t('friends.subtitle')}
       </p>
     </div>
 
-    <!-- 友链卡片网格列表（3列排布） -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
       {
         friends.map((friend) => (
-          <a 
-            href={friend.url} 
-            target="_blank" 
+          <a
+            href={friend.url}
+            target="_blank"
             rel="noopener noreferrer"
             class="group flex items-center gap-4 bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border border-gray-100 dark:border-slate-700/80 rounded-3xl p-5 shadow-sm hover:shadow-md hover:border-blue-500/50 dark:hover:border-blue-400/50 transition-all duration-300"
           >
-            <!-- 头像 -->
-            <img 
-              src={friend.avatar} 
-              alt={friend.name} 
+            <img
+              src={friend.avatar}
+              alt={friend.name}
               class="w-16 h-16 rounded-full object-cover flex-shrink-0 border-2 border-gray-100 dark:border-slate-700 group-hover:scale-105 transition-transform"
             />
-
-            <!-- 文本信息 -->
             <div class="flex flex-col overflow-hidden">
               <h2 class="text-lg font-bold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors truncate">
                 {friend.name}
@@ -68,23 +73,18 @@ const friends = [
       }
     </div>
 
-  <div  text-center class=" bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border border-gray-100 dark:border-slate-700/80 rounded-3xl p-8 mb-10 up-10 shadow-sm max-w-md mt-12">
-      
-      <p class="text-gray-600 dark:text-gray-300 text-base">
-        <b>我的友链信息：</b>
+    <div
+      class="bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border border-gray-100 dark:border-slate-700/80 rounded-3xl p-8 mb-10 shadow-sm max-w-md mt-12"
+    >
+      <p class="text-gray-600 dark:text-gray-300 text-base mb-2">
+        <b>MobellSite:</b>
       </p>
-      <p>
-        名称：晓钟Mobell<br/>
-        链接：https://mobellling.github.io/<br/>
-        描述：你好,我是晓钟Mobell,来自西电<br/>
-        图标：https://mobellling.github.io/images/photo.jpg<br/>
+      <p class="text-sm leading-relaxed text-muted">
+        Name: 晓钟Mobell<br />
+        URL: https://mobellling.github.io/<br />
+        Description: 你好,我是晓钟Mobell,来自西电<br />
+        Avatar: https://mobellling.github.io/images/photo.jpg
       </p>
     </div>
-
-    <!-- 底部友链添加说明（可选） -->
-    <div class="mt-12 text-center text-sm text-gray-500 dark:text-gray-400">
-      <p>欢迎联系！</p>
-    </div>
-
   </section>
 </Layout>

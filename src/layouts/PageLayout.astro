@@ -2,7 +2,8 @@
 import Layout from '~/layouts/Layout.astro';
 import Header from '~/components/widgets/Header.astro';
 import Footer from '~/components/widgets/Footer.astro';
-import { headerData, footerData } from '~/navigation';
+import { getHeaderData, getFooterData } from '~/navigation';
+import { getLocaleFromUrl, useTranslations } from '~/i18n/utils';
 
 import type { MetaData } from '~/types';
 
@@ -11,6 +12,10 @@ export interface Props {
 }
 
 const { metadata } = Astro.props;
+const locale = getLocaleFromUrl(Astro.url);
+const t = useTranslations(locale);
+const headerData = getHeaderData(locale);
+const footerData = getFooterData(locale);
 ---
 
 <Layout metadata={metadata}>
@@ -39,7 +44,7 @@ const { metadata } = Astro.props;
         <svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"
           ><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg
         >
-        <span id="toast-text">已复制到剪贴板！</span>
+        <span id="toast-text">{t('common.copied')}</span>
       </div>
     </div>
   </main>

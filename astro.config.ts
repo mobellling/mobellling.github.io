@@ -30,6 +30,14 @@ const whenExternalScripts = (items: (() => AstroIntegration) | (() => AstroInteg
 export default defineConfig({
   output: 'static',
 
+  i18n: {
+    defaultLocale: 'zh-CN',
+    locales: ['zh-CN', 'en', 'zh-TW', 'ja', 'fr', 'de', 'ru'],
+    routing: {
+      prefixDefaultLocale: false,
+    },
+  },
+
   // Prefetch links as they enter the viewport for snappier navigations
   // (works together with <ClientRouter />, which enables prefetch by default).
   prefetch: {

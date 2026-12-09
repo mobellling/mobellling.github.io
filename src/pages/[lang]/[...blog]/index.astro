@@ -1,0 +1,17 @@
+---
+import type { InferGetStaticPropsType, GetStaticPaths } from 'astro';
+import BlogPostView from '~/components/pages/BlogPostView.astro';
+import { getStaticPathsBlogPost } from '~/utils/blog';
+
+export const prerender = true;
+
+export const getStaticPaths = (async () => {
+  return await getStaticPathsBlogPost(true);
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { post } = Astro.props as Props;
+---
+
+<BlogPostView post={post} />

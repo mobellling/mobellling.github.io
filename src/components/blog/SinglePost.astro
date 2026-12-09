@@ -7,10 +7,11 @@ import Image from '~/components/common/Image.astro';
 import PostTags from '~/components/blog/Tags.astro';
 import SocialShare from '~/components/common/SocialShare.astro';
 import Comments from '~/components/common/Comments.astro';
+import AutoTranslateBanner from '~/components/blog/AutoTranslateBanner.astro';
 
 import { getPermalink } from '~/utils/permalinks';
-import { getFormattedDate } from '~/utils/utils';
 import { fetchRemoteImageSize } from '~/utils/image-size';
+import { formatLocalizedDate, getLocaleFromUrl, getLocalizedPath, useTranslations } from '~/i18n/utils';
 
 import type { Post } from '~/types';
 
@@ -20,6 +21,8 @@ export interface Props {
 }
 
 const { post, url } = Astro.props;
+const locale = getLocaleFromUrl(Astro.url);
+const t = useTranslations(locale);
 
 const coverSize =
   typeof post.image === 'string' && /^https?:\/\//i.test(post.image)
@@ -39,7 +42,7 @@ const coverSize =
         <p>
           <Icon name="tabler:clock" class="w-4 h-4 inline-block -mt-0.5 dark:text-gray-400" />
           <time datetime={post.publishDate.toISOString()} class="inline-block"
-            >{getFormattedDate(post.publishDate)}</time
+            >{formatLocalizedDate(post.publishDate, locale)}</time
           >
           {
             post.updateDate && post.updateDate.getTime() !== post.publishDate.getTime() && (
@@ -47,7 +50,8 @@ const coverSize =
                 {' '}
                 ·{' '}
                 <span class="inline-block">
-                  Updated <time datetime={post.updateDate.toISOString()}>{getFormattedDate(post.updateDate)}</time>
+                  {t('common.updated')}{' '}
+                  <time datetime={post.updateDate.toISOString()}>{formatLocalizedDate(post.updateDate, locale)}</time>
                 </span>
               </>
             )
@@ -66,7 +70,10 @@ const coverSize =
               <>
                 {' '}
                 ·{' '}
-                <a class="hover:underline inline-block" href={getPermalink(post.category.slug, 'category')}>
+                <a
+                  class="hover:underline inline-block"
+                  href={getLocalizedPath(getPermalink(post.category.slug, 'category'), locale)}
+                >
                   {post.category.title}
                 </a>
               </>
@@ -75,31 +82,36 @@ const coverSize =
           {
             post.readingTime && (
               <>
-                &nbsp;· <span>{post.readingTime}</span> min read
+                &nbsp;· <span>{post.readingTime}</span> {t('common.minRead')}
               </>
             )
           }
           <>
             {' '}
             · <Icon name="tabler:eye" class="w-4 h-4 inline-block -mt-0.5 dark:text-gray-400" />
-            <span class="inline-block" title="本文阅读量">
-              <span data-view-count="page" class="inline-block min-w-[3ch] text-right tabular-nums font-medium">—</span> 次阅读
+            <span class="inline-block" title={t('common.viewCountTitle')}>
+              <span data-view-count="page" class="inline-block min-w-[3ch] text-right tabular-nums font-medium">—</span>{' '}
+              {t('common.views')}
             </span>
           </>
         </p>
       </div>
 
       <h1
+        data-post-title
         class="px-4 sm:px-6 max-w-3xl mx-auto text-4xl md:text-5xl font-bold leading-tighter tracking-tighter font-heading"
       >
         {post.title}
       </h1>
 
       <p
+        data-post-excerpt
         class="max-w-3xl mx-auto mt-4 mb-8 px-4 sm:px-6 text-xl md:text-2xl text-muted dark:text-slate-400 text-pretty"
       >
         {post.excerpt}
       </p>
+
+      <AutoTranslateBanner postSlug={post.slug} postTitle={post.title} />
 
       {
         post.image ? (
@@ -123,6 +135,7 @@ const coverSize =
       }
     </header>
     <div
+      data-post-content
       class="mx-auto px-6 sm:px-6 max-w-3xl prose lg:prose-xl dark:prose-invert dark:prose-headings:text-slate-300 prose-headings:font-heading prose-headings:leading-tighter prose-headings:tracking-tighter prose-headings:font-bold prose-a:text-primary dark:prose-a:text-blue-400 prose-img:rounded-md prose-img:shadow-lg mt-8 prose-headings:scroll-mt-[80px] prose-li:my-0"
     >
       <slot />

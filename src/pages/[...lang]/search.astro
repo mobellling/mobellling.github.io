@@ -1,0 +1,58 @@
+---
+import Layout from '~/layouts/PageLayout.astro';
+import { getLocaleStaticPaths } from '~/i18n/config';
+import { resolveLocaleParam, useTranslations } from '~/i18n/utils';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return getLocaleStaticPaths();
+}
+
+const locale = resolveLocaleParam(Astro.params.lang);
+const t = useTranslations(locale);
+
+const metadata = {
+  title: t('search.title'),
+  description: t('search.subtitle'),
+};
+
+const isChinese = locale === 'zh-CN' || locale === 'zh-TW';
+---
+
+<Layout metadata={metadata}>
+  <section class="px-6 py-12 max-w-3xl mx-auto min-h-[60vh]">
+    <h1 class="text-3xl font-bold mb-3 text-heading">{t('search.title')}</h1>
+    <p class="mb-8 text-muted">{t('search.subtitle')}</p>
+
+    <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+
+    <div id="search" data-placeholder={t('search.placeholder')} data-zh={String(isChinese)}></div>
+
+    <script is:inline src="/pagefind/pagefind-ui.js"></script>
+    <script is:inline>
+      document.addEventListener('astro:page-load', () => {
+        const el = document.getElementById('search');
+        if (!el || el.dataset.mounted === 'true') return;
+        el.dataset.mounted = 'true';
+        const isZh = el.dataset.zh === 'true';
+        const placeholder = el.dataset.placeholder || 'Search...';
+        new PagefindUI({
+          element: '#search',
+          showSubResults: true,
+          showFilters: isZh ? { type: '内容类型' } : { type: 'Type' },
+          translations: isZh
+            ? {
+                placeholder,
+                clear_search: '清除',
+                load_more: '加载更多结果',
+                search_label: '搜索此网站',
+                zero_results: '没有找到与 [SEARCH_TERM] 相关的结果',
+                count_results: '找到 [COUNT] 个相关结果',
+              }
+            : { placeholder },
+        });
+      });
+    </script>
+  </section>
+</Layout>

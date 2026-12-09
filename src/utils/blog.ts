@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import type { Post, Taxonomy } from '~/types';
 import { APP_BLOG } from 'astrowind:config';
+import { NON_DEFAULT_LOCALES } from '~/i18n/config';
 import { cleanSlug, trimSlash, BLOG_BASE, POST_PERMALINK_PATTERN, CATEGORY_BASE, TAG_BASE } from './permalinks';
 
 const generatePermalink = async ({
@@ -176,27 +177,60 @@ export const findLatestPosts = async ({ count }: { count?: number }): Promise<Ar
 };
 
 /** */
-export const getStaticPathsBlogList = async ({ paginate }: { paginate: PaginateFunction }) => {
+export const getStaticPathsBlogList = async ({
+  paginate,
+  includeLocales = false,
+}: {
+  paginate: PaginateFunction;
+  includeLocales?: boolean;
+}) => {
   if (!isBlogEnabled || !isBlogListRouteEnabled) return [];
-  return paginate(await fetchPosts(), {
-    params: { blog: BLOG_BASE || undefined },
-    pageSize: blogPostsPerPage,
-  });
+  const posts = await fetchPosts();
+  if (!includeLocales) {
+    return paginate(posts, {
+      params: { blog: BLOG_BASE || undefined },
+      pageSize: blogPostsPerPage,
+    });
+  }
+  return NON_DEFAULT_LOCALES.flatMap((lang) =>
+    paginate(posts, {
+      params: { lang, blog: BLOG_BASE || undefined },
+      pageSize: blogPostsPerPage,
+    })
+  );
 };
 
 /** */
-export const getStaticPathsBlogPost = async () => {
+export const getStaticPathsBlogPost = async (includeLocales = false) => {
   if (!isBlogEnabled || !isBlogPostRouteEnabled) return [];
-  return (await fetchPosts()).flatMap((post) => ({
-    params: {
-      blog: post.permalink,
-    },
-    props: { post },
-  }));
+  const posts = await fetchPosts();
+  if (!includeLocales) {
+    return posts.flatMap((post) => ({
+      params: {
+        blog: post.permalink,
+      },
+      props: { post },
+    }));
+  }
+  return NON_DEFAULT_LOCALES.flatMap((lang) =>
+    posts.map((post) => ({
+      params: {
+        lang,
+        blog: post.permalink,
+      },
+      props: { post },
+    }))
+  );
 };
 
 /** */
-export const getStaticPathsBlogCategory = async ({ paginate }: { paginate: PaginateFunction }) => {
+export const getStaticPathsBlogCategory = async ({
+  paginate,
+  includeLocales = false,
+}: {
+  paginate: PaginateFunction;
+  includeLocales?: boolean;
+}) => {
   if (!isBlogEnabled || !isBlogCategoryRouteEnabled) return [];
 
   const posts = await fetchPosts();
@@ -207,20 +241,41 @@ export const getStaticPathsBlogCategory = async ({ paginate }: { paginate: Pagin
     }
   });
 
-  return Array.from(Object.keys(categories)).flatMap((categorySlug) =>
-    paginate(
-      posts.filter((post) => post.category?.slug && categorySlug === post.category?.slug),
-      {
-        params: { category: categorySlug, blog: CATEGORY_BASE || undefined },
-        pageSize: blogPostsPerPage,
-        props: { category: categories[categorySlug] },
-      }
+  if (!includeLocales) {
+    return Array.from(Object.keys(categories)).flatMap((categorySlug) =>
+      paginate(
+        posts.filter((post) => post.category?.slug && categorySlug === post.category?.slug),
+        {
+          params: { category: categorySlug, blog: CATEGORY_BASE || undefined },
+          pageSize: blogPostsPerPage,
+          props: { category: categories[categorySlug] },
+        }
+      )
+    );
+  }
+
+  return NON_DEFAULT_LOCALES.flatMap((lang) =>
+    Array.from(Object.keys(categories)).flatMap((categorySlug) =>
+      paginate(
+        posts.filter((post) => post.category?.slug && categorySlug === post.category?.slug),
+        {
+          params: { lang, category: categorySlug, blog: CATEGORY_BASE || undefined },
+          pageSize: blogPostsPerPage,
+          props: { category: categories[categorySlug] },
+        }
+      )
     )
   );
 };
 
 /** */
-export const getStaticPathsBlogTag = async ({ paginate }: { paginate: PaginateFunction }) => {
+export const getStaticPathsBlogTag = async ({
+  paginate,
+  includeLocales = false,
+}: {
+  paginate: PaginateFunction;
+  includeLocales?: boolean;
+}) => {
   if (!isBlogEnabled || !isBlogTagRouteEnabled) return [];
 
   const posts = await fetchPosts();
@@ -233,14 +288,29 @@ export const getStaticPathsBlogTag = async ({ paginate }: { paginate: PaginateFu
     }
   });
 
-  return Array.from(Object.keys(tags)).flatMap((tagSlug) =>
-    paginate(
-      posts.filter((post) => Array.isArray(post.tags) && post.tags.find((elem) => elem.slug === tagSlug)),
-      {
-        params: { tag: tagSlug, blog: TAG_BASE || undefined },
-        pageSize: blogPostsPerPage,
-        props: { tag: tags[tagSlug] },
-      }
+  if (!includeLocales) {
+    return Array.from(Object.keys(tags)).flatMap((tagSlug) =>
+      paginate(
+        posts.filter((post) => Array.isArray(post.tags) && post.tags.find((elem) => elem.slug === tagSlug)),
+        {
+          params: { tag: tagSlug, blog: TAG_BASE || undefined },
+          pageSize: blogPostsPerPage,
+          props: { tag: tags[tagSlug] },
+        }
+      )
+    );
+  }
+
+  return NON_DEFAULT_LOCALES.flatMap((lang) =>
+    Array.from(Object.keys(tags)).flatMap((tagSlug) =>
+      paginate(
+        posts.filter((post) => Array.isArray(post.tags) && post.tags.find((elem) => elem.slug === tagSlug)),
+        {
+          params: { lang, tag: tagSlug, blog: TAG_BASE || undefined },
+          pageSize: blogPostsPerPage,
+          props: { tag: tags[tagSlug] },
+        }
+      )
     )
   );
 };

@@ -1,10 +1,20 @@
 ---
 import Layout from '~/layouts/PageLayout.astro';
+import { getLocaleStaticPaths } from '~/i18n/config';
+import { getLocalizedPath, resolveLocaleParam, useTranslations } from '~/i18n/utils';
 
-const metadata =  {
-  title: '关于',
-  description:
-    '这里是晓钟 Mobell 的个人介绍页：主要学习网络安全与密码学相关内容，也会分享个人兴趣、正在关注的项目以及可以联系和交流的平台。',
+export const prerender = true;
+
+export function getStaticPaths() {
+  return getLocaleStaticPaths();
+}
+
+const locale = resolveLocaleParam(Astro.params.lang);
+const t = useTranslations(locale);
+
+const metadata = {
+  title: t('about.title'),
+  description: t('about.subtitle'),
 };
 ---
 
@@ -16,10 +26,10 @@ const metadata =  {
     <!-- 顶部返回导航（对齐主页链接样式） -->
     <div class="mb-8">
       <a 
-        href="/" 
+        href={getLocalizedPath('/', locale)} 
         class="btn-secondary inline-flex items-center gap-1 text-sm py-1.5 px-4 rounded-full transition"
       >
-        ‹ 返回首页
+        ‹ {t('404.backHome')}
       </a>
     </div>
 

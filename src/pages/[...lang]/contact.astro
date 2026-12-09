@@ -1,0 +1,66 @@
+---
+import Layout from '~/layouts/PageLayout.astro';
+import HeroText from '~/components/widgets/HeroText.astro';
+import ContactUs from '~/components/widgets/Contact.astro';
+import Features2 from '~/components/widgets/Features2.astro';
+import { getLocaleStaticPaths } from '~/i18n/config';
+import { resolveLocaleParam, useTranslations } from '~/i18n/utils';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return getLocaleStaticPaths();
+}
+
+const locale = resolveLocaleParam(Astro.params.lang);
+const t = useTranslations(locale);
+
+const metadata = {
+  title: t('contact.title'),
+  description: t('contact.subtitle'),
+};
+---
+
+<Layout metadata={metadata}>
+  <HeroText tagline={t('contact.title')} title={t('contact.subtitle')} />
+
+  <ContactUs
+    id="form"
+    title={t('contact.title')}
+    subtitle="mobellling@gmail.com"
+    inputs={[
+      {
+        type: 'text',
+        name: 'name',
+        label: 'Name',
+      },
+      {
+        type: 'email',
+        name: 'email',
+        label: 'Email',
+      },
+    ]}
+    textarea={{
+      label: 'Message',
+    }}
+    disclaimer={{
+      label: 'Privacy Policy',
+    }}
+  />
+
+  <Features2
+    title="Contact"
+    items={[
+      {
+        title: 'Email',
+        description: 'mobellling@gmail.com',
+        icon: 'tabler:mail',
+      },
+      {
+        title: 'GitHub',
+        description: 'https://github.com/mobellling',
+        icon: 'tabler:brand-github',
+      },
+    ]}
+  />
+</Layout>

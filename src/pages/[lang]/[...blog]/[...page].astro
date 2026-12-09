@@ -1,0 +1,17 @@
+---
+import type { InferGetStaticPropsType, GetStaticPaths } from 'astro';
+import BlogListView from '~/components/pages/BlogListView.astro';
+import { getStaticPathsBlogList } from '~/utils/blog';
+
+export const prerender = true;
+
+export const getStaticPaths = (async ({ paginate }) => {
+  return await getStaticPathsBlogList({ paginate, includeLocales: true });
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { page } = Astro.props as Props;
+---
+
+<BlogListView page={page} />
