@@ -1,317 +1,157 @@
-# 🚀 AstroWind
+<div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/lighthouse-dark.svg">
-  <img src=".github/assets/lighthouse-light.svg" align="right" alt="Lighthouse scores: Performance 100, Accessibility 100, Best Practices 100, SEO 100" width="100" height="358">
-</picture>
+# MobellSite
 
-🌟 _Most *starred* & *forked* Astro theme in 2022, 2023, 2024 & 2025_. 🌟
+**A Personal Blog & Digital Garden Built with Astro**  
+*记录技术折腾、随笔创作与灵感的个人静态空间*
 
-**AstroWind** is a free and open-source template to make your website using **[Astro v7](https://astro.build/) + [Tailwind CSS v4](https://tailwindcss.com/)**. Ready to start a new project and designed taking into account web best practices.
+[![Astro](https://img.shields.io/badge/Built%20with-Astro-BC52EE?style=for-the-badge&logo=astro&logoColor=white)](https://astro.build/)
+[![Tailwind CSS](https://img.shields.io/badge/Styled%20with-Tailwind%20CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![GitHub Pages](https://img.shields.io/badge/Hosted%20on-GitHub%20Pages-181717?style=for-the-badge&logo=github&logoColor=white)](https://mobellling.github.io)
+[![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](#license)
 
-- ✅ **Production-ready** scores in **PageSpeed Insights** reports.
-- ✅ **30+ page-section widgets** (heroes, features, bento, tabs, pricing with comparison table, FAQ accordion, testimonials, team, timeline, gallery, projects, countdown, newsletter…) typed and composable.
-- ✅ Integration with **Tailwind CSS v4** supporting **Dark mode** and **_RTL_**.
-- ✅ **Fast and SEO friendly blog** with automatic **RSS feed**, **MDX** support, **Categories & Tags**, **Social Share**, ...
-- ✅ **Image Optimization** (using new **Astro Assets** and **Unpic** for Universal image CDN).
-- ✅ Generation of **project sitemap** based on your routes.
-- ✅ **Open Graph tags** for social media sharing.
-- ✅ **Analytics** built-in Google Analytics integration.
-- ✅ **shadcn/ui-compatible design tokens** (`bg-background`, `text-foreground`, `border-border`…) derived from the theme variables.
-- ✅ **AI-ready**: `AGENTS.md` and step-by-step skills in `.agents/skills/` for Claude Code, Codex, Cursor and similar tools.
+[在线访问 (Live Demo)](https://mobellling.github.io) · [博客归档 (Blog)](https://mobellling.github.io/blog) · [友情链接 (Friends)](https://mobellling.github.io/friends) · [反馈与建议 (Issues)](https://github.com/mobellling/mobellling.github.io/issues)
 
-<br>
+</div>
 
-![AstroWind Theme Screenshot](https://raw.githubusercontent.com/arthelokyo/.github/main/resources/astrowind/screenshot-astrowind-readme-def-v1.png)
+---
 
-[![arthelokyo](https://custom-icon-badges.demolab.com/badge/made%20by%20-arthelokyo-556bf2?style=flat-square&logo=arthelokyo&logoColor=white&labelColor=101827)](https://arthelokyo.com)
-[![License](https://img.shields.io/github/license/arthelokyo/astrowind?style=flat-square&color=dddddd&labelColor=000000)](https://github.com/arthelokyo/astrowind/blob/main/LICENSE.md)
-[![Maintained](https://img.shields.io/badge/maintained%3F-yes-brightgreen.svg?style=flat-square)](https://github.com/arthelokyo)
-[![Contributions Welcome](https://img.shields.io/badge/contributions-welcome-brightgreen.svg?style=flat-square)](https://github.com/arthelokyo/astrowind#contributing)
-[![Known Vulnerabilities](https://snyk.io/test/github/arthelokyo/astrowind/badge.svg?style=flat-square)](https://snyk.io/test/github/arthelokyo/astrowind)
-[![Stars](https://img.shields.io/github/stars/arthelokyo/astrowind.svg?style=social&label=stars&maxAge=86400&color=ff69b4)](https://github.com/arthelokyo/astrowind)
-[![Forks](https://img.shields.io/github/forks/arthelokyo/astrowind.svg?style=social&label=forks&maxAge=86400&color=ff69b4)](https://github.com/arthelokyo/astrowind)
+## 项目简介 (Introduction)
 
-<br>
+**MobellSite** 是由 [Mobell](https://github.com/mobellling) 基于 [Astro](https://astro.build/)（AstroWind 架构魔改）搭建并维护的个人静态网站与数字花园。
 
-<details open>
-<summary>Table of Contents</summary>
+这里不仅用于沉淀日常学习与技术折腾的笔记，也是一个持续迭代的个人主页。项目追求**零冗余加载、优雅的阅读排版与纯静态高可用性**，目前功能仍在持续完善中，未来会逐步加入更多互动模块与原创内容。
 
-- [Demo](#demo)
-- [TL;DR](#tldr)
-- [Getting started](#getting-started)
-  - [Project structure](#project-structure)
-  - [Commands](#commands)
-  - [Configuration](#configuration)
-  - [Deploy](#deploy)
-- [FAQ](#faq)
-- [Contributing](#contributing)
-- [Acknowledgements](#acknowledgements)
-- [License](#license)
+---
 
-</details>
+## 核心特性 (Features)
 
-<br>
+- **极致性能与静态构建**：依托 Astro 孤岛架构（Islands Architecture），默认零客户端 JavaScript 负载，页面秒开。
+- **现代视觉与双色模式**：基于 Tailwind CSS 与 Shadcn UI 风格组件构建，内置精心调校的**深色模式（Dark Mode）**与响应式布局，适配桌面端与移动端阅读。
+- **完整的 Markdown / MDX 增强**：
+  - 支持 **LaTeX 数学公式渲染**（行内与块级公式），满足理工科笔记与推导需求。
+  - 内置代码高亮、一键复制剪贴板提示（Toast 交互）以及文章目录导航。
+- **站内快速检索**：支持按标题、标签与摘要快速过滤与检索历史博文。
+- **轻量化访问统计**：集成 `site-counter` 统计模块，实时展示全站总访问量与单篇阅读数据。
+- **无后端表单与互动**：通过 Static Forms 接入站内联系与客座投稿通道，纯静态部署也能接收消息。
+- **友情链接与致谢**：独立维护的友链墙（Friends），连接更多有趣的灵魂与技术站点。
 
-## Demo
+---
 
-📌 [https://astrowind.vercel.app/](https://astrowind.vercel.app/)
+## 技术栈 (Tech Stack)
 
-<br>
+| 类别 | 技术 / 工具 | 说明 |
+| :--- | :--- | :--- |
+| **核心框架** | [Astro](https://astro.build/) | 现代静态站点生成器 (SSG) |
+| **样式方案** | [Tailwind CSS](https://tailwindcss.com/) | 原子化 CSS 框架与定制暗色主题 |
+| **内容格式** | Markdown / MDX + KaTeX | 支持组件嵌入与数学公式排版 |
+| **交互与表单** | Static Forms / Vanilla JS | 剪贴板交互、暗色切换与表单提交 |
+| **部署托管** | GitHub Pages + GitHub Actions | 推送至主分支自动触发构建与发布 |
 
-## TL;DR
+---
 
-```shell
-npm create astro@latest -- --template arthelokyo/astrowind
-```
+## 目录结构 (Project Structure)
 
-## Getting started
-
-**AstroWind** tries to give you quick access to creating a website using [Astro v7](https://astro.build/) + [Tailwind CSS v4](https://tailwindcss.com/). It's a free theme which focuses on simplicity, good practices and high performance.
-
-Very little vanilla javascript is used only to provide basic functionality so that each developer decides which framework (React, Vue, Svelte, Solid JS...) to use and how to approach their goals.
-
-> **Note:** Requires **Node.js >= 22.22.3** (see `.nvmrc`). The template currently uses `output: 'static'`, but the blog only works with `prerender = true`.
-
-### Project structure
-
-Inside **AstroWind** template, you'll see the following folders and files:
-
-```
-/
-├── .agents/
-│   └── skills/
-├── AGENTS.md
-├── public/
-│   ├── _headers
-│   └── robots.txt
+```text
+mobellling.github.io/
+├── .github/
+│   └── workflows/          # GitHub Actions 自动构建与部署工作流
+├── public/                 # 静态资源（Favicon、字体、无需编译的图片等）
 ├── src/
-│   ├── assets/
-│   │   ├── favicons/
-│   │   ├── images/
-│   │   └── styles/
-│   │       ├── shadcn.css
-│   │       └── tailwind.css
-│   ├── components/
-│   │   ├── blog/
-│   │   ├── common/
-│   │   ├── ui/
-│   │   ├── widgets/
-│   │   │   ├── Header.astro
-│   │   │   └── ...
-│   │   ├── CustomStyles.astro
-│   │   ├── Favicons.astro
-│   │   └── Logo.astro
-│   ├── content.config.ts
-│   ├── data/
-│   │   └── post/
-│   │       ├── post-slug-1.md
-│   │       ├── post-slug-2.mdx
-│   │       └── ...
-│   ├── layouts/
-│   │   ├── Layout.astro
-│   │   ├── MarkdownLayout.astro
-│   │   └── PageLayout.astro
-│   ├── pages/
-│   │   ├── [...blog]/
-│   │   │   ├── [category]/
-│   │   │   ├── [tag]/
-│   │   │   ├── [...page].astro
-│   │   │   └── index.astro
-│   │   ├── index.astro
-│   │   ├── 404.astro
-│   │   ├-- rss.xml.ts
-│   │   └── ...
-│   ├── utils/
-│   ├── config.yaml
-│   └── navigation.ts
-├── package.json
-├── astro.config.ts
-└── ...
+│   ├── assets/             # 经过 Astro 优化处理的本地图片与媒体资源
+│   ├── components/         # 可复用 UI 组件（导航栏、页脚、卡片、统计器等）
+│   ├── content/            # 内容集合（Content Collections）
+│   │   └── post/           # 博客文章 Markdown/MDX 源文件存放处
+│   ├── layouts/            # 页面基础布局模板（BaseLayout, MarkdownLayout 等）
+│   ├── pages/              # 路由页面（主页、博客列表、友链、隐私政策、404等）
+│   ├── styles/             # 全局样式表与 Tailwind 自定义配置
+│   └── utils/              # 工具函数（日期格式化、文章排序、标签提取等）
+├── astro.config.mjs        # Astro 核心配置文件（集成、Markdown 插件等）
+├── tailwind.config.cjs     # Tailwind CSS 主题与配色扩展配置
+├── package.json            # 项目依赖与脚本命令
+└── tsconfig.json           # TypeScript 路径别名与编译配置
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+---
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+## 本地开发指南 (Getting Started)
 
-Any static assets, like images, can be placed in the `public/` directory if they do not require any transformation or in the `assets/` directory if they are imported directly.
+如果你想在本地运行、调试或二次开发本项目，请按照以下步骤操作：
 
-[![Edit AstroWind on CodeSandbox](https://codesandbox.io/static/img/play-codesandbox.svg)](https://githubbox.com/arthelokyo/astrowind/tree/main) [![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/arthelokyo/astrowind)
+### 1. 环境准备
+确保你的本地环境已安装 **Node.js**（推荐 `v18.17.1` 或 `v20+` LTS 版本）以及包管理器（`npm`、`pnpm` 或 `yarn`）。
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file `README.md`. Update `src/config.yaml` and contents. Have fun!
+### 2. 克隆仓库与安装依赖
+```bash
+# 克隆本仓库到本地
+git clone [https://github.com/mobellling/mobellling.github.io.git](https://github.com/mobellling/mobellling.github.io.git)
 
-<br>
+# 进入项目目录
+cd mobellling.github.io
 
-### Commands
+# 安装项目依赖（推荐使用 npm 或 pnpm）
+npm install
+```
 
-All commands are run from the root of the project, from a terminal:
+### 3. 启动本地开发服务器
+```bash
+npm run dev
+```
+启动成功后，在浏览器中打开 `http://localhost:4321` 即可实时预览修改效果。
 
-| Command             | Action                                             |
-| :------------------ | :------------------------------------------------- |
-| `npm install`       | Installs dependencies                              |
-| `npm run dev`       | Starts local dev server at `localhost:4321`        |
-| `npm run build`     | Build your production site to `./dist/`            |
-| `npm run preview`   | Preview your build locally, before deploying       |
-| `npm run check`     | Check your project for errors                      |
-| `npm run fix`       | Run Eslint and format codes with Prettier          |
-| `npm run astro ...` | Run CLI commands like `astro add`, `astro preview` |
+### 4. 构建与预览生产版本
+```bash
+# 生成静态构建产物至 dist/ 目录
+npm run build
 
-<br>
+# 在本地预览生产环境构建结果
+npm run preview
+```
 
-### Configuration
+---
 
-Basic configuration file: `./src/config.yaml`
+## 内容创作规范 (Writing Posts)
+
+所有博客文章均存放在 `src/content/post/` 目录下。新建 `.md` 或 `.mdx` 文件时，请在顶部添加如下 Frontmatter 元数据：
 
 ```yaml
-site:
-  name: 'Example'
-  site: 'https://example.com'
-  base: '/' # Change this if you need to deploy to Github Pages, for example
-  trailingSlash: false # Generate permalinks with or without "/" at the end
-
-  googleSiteVerificationId: false # Or some value,
-
-# Default SEO metadata
-metadata:
-  title:
-    default: 'Example'
-    template: '%s — Example'
-  description: 'This is the default meta description of Example website'
-  robots:
-    index: true
-    follow: true
-  openGraph:
-    site_name: 'Example'
-    images:
-      - url: '~/assets/images/default.png'
-        width: 1200
-        height: 628
-    type: website
-  twitter:
-    handle: '@twitter_user'
-    site: '@twitter_user'
-    cardType: summary_large_image
-
-i18n:
-  language: en
-  textDirection: ltr
-
-apps:
-  blog:
-    isEnabled: true # If the blog will be enabled
-    postsPerPage: 6 # Number of posts per page
-
-    post:
-      isEnabled: true
-      permalink: '/blog/%slug%' # Variables: %slug%, %year%, %month%, %day%, %hour%, %minute%, %second%, %category%
-      robots:
-        index: true
-
-    list:
-      isEnabled: true
-      pathname: 'blog' # Blog main path, you can change this to "articles" (/articles)
-      robots:
-        index: true
-
-    category:
-      isEnabled: true
-      pathname: 'category' # Category main path /category/some-category, you can change this to "group" (/group/some-category)
-      robots:
-        index: true
-
-    tag:
-      isEnabled: true
-      pathname: 'tag' # Tag main path /tag/some-tag, you can change this to "topics" (/topics/some-category)
-      robots:
-        index: false
-
-    isRelatedPostsEnabled: true # If a widget with related posts is to be displayed below each post
-    relatedPostsCount: 4 # Number of related posts to display
-
-analytics:
-  vendors:
-    googleAnalytics:
-      id: null # or "G-XXXXXXXXXX"
-
-ui:
-  theme: 'system' # Values: "system" | "light" | "dark" | "light:only" | "dark:only"
+---
+publishDate: 2026-12-07T00:00:00Z
+title: '你的文章标题'
+excerpt: '简短的文章摘要，将显示在博客列表卡片与 SEO 描述中。'
+category: '技术折腾'
+tags:
+  - Astro
+  - 随笔
+draft: false
+---
 ```
 
-<br>
+---
 
-#### Customize Design
+## 开发路线图 (Roadmap)
 
-With Tailwind CSS v4, all configuration is CSS-first. To customize Font families, Colors or more Elements refer to the following files:
+- [x] 完成 Astro 基础框架搭建与深色模式适配
+- [x] 上线博客归档、标签分类与站内搜索功能
+- [x] 接入全站访问量统计与友情链接页面
+- [ ] 优化移动端菜单动画与阅读进度条体验
+- [ ] 增加更多技术专栏与原创随笔内容
+- [ ] 完善作品集（Projects）与相册/灵感碎片展示区
 
-- `src/components/CustomStyles.astro` — CSS variables for colors and fonts
-- `src/assets/styles/tailwind.css` — Tailwind theme tokens (`@theme`), custom utilities (`@utility`), and plugins
-- `src/assets/styles/shadcn.css` — shadcn/ui-compatible variables (`--background`, `--border`, `--ring`…) derived from the theme, so shadcn-style components pick up your colors
+---
 
-### Deploy
+## 特别鸣谢 (Acknowledgements)
 
-#### Deploy to production (manual)
+- 感谢 [Astro](https://astro.build/) 与 [AstroWind](https://github.com/onwidget/astrowind) 开源社区提供的优秀基础架构。
+- 特别感谢 **neonmz** 以及友链列表中的各位伙伴对本站在设计与建设过程中的支持与启发。
 
-You can create an optimized production build with:
+---
 
-```shell
-npm run build
-```
+## 开源协议与版权 (License & Copyright)
 
-Now, your website is ready to be deployed. All generated files are located at
-`dist` folder, which you can deploy the folder to any hosting service you
-prefer.
+- 网站源代码采用 [MIT License](LICENSE) 开源，欢迎学习与参考。
+- **版权声明**：站内所有原创博客文章、个人随笔及定制视觉素材版权归 **Mobell** 所有（All rights reserved），未经许可请勿用于商业用途，转载请注明出处。
 
-#### Deploy to Netlify
-
-Clone this repository on your own GitHub account and deploy it to Netlify:
-
-[![Netlify Deploy button](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/arthelokyo/astrowind)
-
-#### Deploy to Vercel
-
-Clone this repository on your own GitHub account and deploy to Vercel:
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Farthelokyo%2Fastrowind)
-
-#### Deploy to Cloudflare
-
-Clone this repository on your own GitHub account and deploy it to Cloudflare Workers (static assets, no adapter needed; the `wrangler.jsonc` in the repo points Cloudflare at `dist/`):
-
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/arthelokyo/astrowind)
-
-<br>
-
-## FAQ
-
-**Is AstroWind v1 still maintained?**
-Yes, in maintenance mode: v1 receives dependency updates and bug fixes, while new development goes to AstroWind v2 (October 2026).
-
-**How do I disable the blog, change the Open Graph image, deploy under a sub-path, connect a CMS, deploy to Cloudflare…?**
-Ask your AI coding assistant. AstroWind is _AI-ready_: the repository ships an [`AGENTS.md`](./AGENTS.md) with the project conventions and step-by-step skills in [`.agents/skills/`](./.agents/skills/) for the most common tasks, so Claude Code, Codex/ChatGPT, Cursor, Copilot and similar tools can do them reliably (and you can read the skills yourself).
-
-**Which widgets are there and how do I use them?**
-Every section is a component in `src/components/widgets/` with typed props. The catalogue with props and where each one is demoed is in [`.agents/skills/use-widgets.md`](./.agents/skills/use-widgets.md); the six pages in `src/pages/landing/` show them combined into complete landing pages.
-
-**Where do blog posts go?**
-`src/data/post/` as `.md` or `.mdx` files. They are read at build time.
-
-**Where do I change colors and fonts?**
-Colors in `src/components/CustomStyles.astro` (CSS variables for light and dark), Tailwind tokens and utilities in `src/assets/styles/tailwind.css`, fonts in the `fonts` entry of `astro.config.ts`.
-
-**Which Node.js version do I need?**
-Node.js 22.22.3 or newer (`.nvmrc`).
-
-<br>
-
-## Contributing
-
-If you have any ideas, suggestions or find any bugs, feel free to open a discussion, an issue or create a pull request.
-That would be very useful for all of us and we would be happy to listen and take action.
-
-## Acknowledgements
-
-Initially created by [**Arthelokyo**](https://arthelokyo.com) and maintained by a community of [contributors](https://github.com/arthelokyo/astrowind/graphs/contributors).
-
-## License
-
-**AstroWind** is licensed under the MIT license — see the [LICENSE](./LICENSE.md) file for details.
+<div align="center">
+  <sub>Made by <a href="https://github.com/mobellling">Mobell</a> · <a href="https://mobellling.github.io">mobellling.github.io</a></sub>
+</div>
