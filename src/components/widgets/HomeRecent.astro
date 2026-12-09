@@ -54,7 +54,7 @@ const postDate = post ? formatLocalizedDate(post.publishDate, locale) : '';
     </div>
   </div>
 
-  <div id="recent-content" class="recent-content" aria-hidden="true">
+  <div id="recent-content" class="recent-content" aria-hidden="true" data-auto-translate>
     <div class="grid gap-5 md:grid-cols-2">
       <a
         href={getLocalizedPath(moment?.url || '/moments/', locale)}
@@ -203,39 +203,53 @@ const postDate = post ? formatLocalizedDate(post.publishDate, locale) : '';
 </style>
 
 <script>
-  const recentSection = document.querySelector('#recent');
-  const recentToggle = document.querySelector('#recent-toggle');
-  const recentContent = document.querySelector('#recent-content');
-  const recentLinks = document.querySelector('#recent-links');
+  const setupHomeRecent = () => {
+    const recentSection = document.querySelector('#recent');
+    const recentToggle = document.querySelector('#recent-toggle');
+    const recentContent = document.querySelector('#recent-content');
+    const recentLinks = document.querySelector('#recent-links');
 
-  if (
-    recentSection instanceof HTMLElement &&
-    recentToggle instanceof HTMLButtonElement &&
-    recentContent instanceof HTMLElement
-  ) {
-    let opened = false;
+    if (
+      recentSection instanceof HTMLElement &&
+      recentToggle instanceof HTMLButtonElement &&
+      recentContent instanceof HTMLElement
+    ) {
+      if (recentSection.dataset.bound === 'true') return;
+      recentSection.dataset.bound = 'true';
 
-    const openRecent = () => {
-      if (opened) return;
-      opened = true;
-      recentToggle.setAttribute('aria-expanded', 'true');
-      recentContent.setAttribute('aria-hidden', 'false');
-      recentContent.classList.add('is-open');
-      if (recentLinks instanceof HTMLElement) recentLinks.hidden = false;
-    };
+      let opened = false;
 
-    recentToggle.addEventListener('click', openRecent);
+      const openRecent = () => {
+        if (opened) return;
+        opened = true;
+        recentToggle.setAttribute('aria-expanded', 'true');
+        recentContent.setAttribute('aria-hidden', 'false');
+        recentContent.classList.add('is-open');
+        if (recentLinks instanceof HTMLElement) recentLinks.hidden = false;
+      };
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          openRecent();
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.15 }
-    );
+      recentToggle.addEventListener('click', openRecent);
 
-    observer.observe(recentSection);
-  }
+      const rect = recentSection.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.95) {
+        openRecent();
+        return;
+      }
+
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            openRecent();
+            observer.disconnect();
+          }
+        },
+        { threshold: 0.15 }
+      );
+
+      observer.observe(recentSection);
+    }
+  };
+
+  setupHomeRecent();
+  document.addEventListener('astro:page-load', setupHomeRecent);
 </script>

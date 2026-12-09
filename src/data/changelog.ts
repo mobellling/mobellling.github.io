@@ -8,6 +8,17 @@ export interface ChangelogEntry {
 /** Add the newest site update at the top of this list. */
 export const changelog: ChangelogEntry[] = [
   {
+    date: '2026-12-09',
+    version: 'v2.0',
+    title: '全站国际化（i18n）与博客实时自动翻译上线',
+    items: [
+      '新增 7 种语言支持：简体中文（默认无前缀）、English、繁體中文、日本語、Français、Deutsch、Русский。',
+      '顶部导航栏新增语言切换器，支持跨语言同路径无缝切换，并自动注入 hreflang SEO 标签。',
+      '首页、博客（列表/详情/分类/标签）、动态、搜索、关于、友链、归档、更新日志、投稿与联系页面全部完成多语言路由与文案适配。',
+      '博客文章详情页新增前端实时自动翻译组件：非默认语言自动翻译文章标题、摘要与正文，保留代码块与 KaTeX 数学公式，支持一键切换原文与本地会话缓存。',
+    ],
+  },
+  {
     date: '2026-12-06',
     version: 'v1.9',
     title: '博客文章新增微信、QQ 与微博分享',

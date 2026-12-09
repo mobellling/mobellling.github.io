@@ -53,7 +53,9 @@ const metadata = {
     <Headline subtitle={t('blog.subtitle')}>
       {t('blog.title')}
     </Headline>
-    <BlogList posts={page.data} />
+    <div data-auto-translate>
+      <BlogList posts={page.data} />
+    </div>
     <Pagination prevUrl={page.url.prev} nextUrl={page.url.next} />
   </section>
   <Newsletter

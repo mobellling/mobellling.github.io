@@ -3,6 +3,7 @@ import Layout from '~/layouts/Layout.astro';
 import Header from '~/components/widgets/Header.astro';
 import Footer from '~/components/widgets/Footer.astro';
 import { getHeaderData, getFooterData } from '~/navigation';
+import { LOCALE_META } from '~/i18n/config';
 import { getLocaleFromUrl, useTranslations } from '~/i18n/utils';
 
 import type { MetaData } from '~/types';
@@ -49,7 +50,38 @@ const footerData = getFooterData(locale);
     </div>
   </main>
   {Astro.slots.has('footer') ? <slot name="footer" /> : <Footer {...footerData} />}
+  <div id="aw-page-translate-meta" data-locale={locale} data-target-lang={LOCALE_META[locale].translateCode} hidden></div>
 </Layout>
+
+<script>
+  import { translateRootsWithCache } from '~/i18n/client-translate';
+
+  const runPageAutoTranslate = async () => {
+    const meta = document.getElementById('aw-page-translate-meta');
+    const locale = meta?.dataset.locale;
+    const targetLang = meta?.dataset.targetLang;
+    if (!locale || locale === 'zh-CN' || !targetLang) return;
+
+    const roots = Array.from(document.querySelectorAll<HTMLElement>('[data-auto-translate]')).filter(
+      (el) => el.dataset.translated !== 'true'
+    );
+    if (roots.length === 0) return;
+
+    roots.forEach((el) => {
+      el.dataset.translated = 'true';
+    });
+
+    const cacheKey = `aw_trans_page:${window.location.pathname}:${targetLang}`;
+    try {
+      await translateRootsWithCache(roots, cacheKey, 'zh-CN', targetLang);
+    } catch {
+      // Fail silently and keep original text if network/translator is unavailable
+    }
+  };
+
+  runPageAutoTranslate();
+  document.addEventListener('astro:page-load', runPageAutoTranslate);
+</script>
 
 <!-- 引入统计异步脚本 -->
 <script
