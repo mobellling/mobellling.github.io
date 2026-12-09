@@ -56,7 +56,7 @@ const footerData = getFooterData(locale);
 
   const LOCALE_TO_TRANSLATE_CODE: Record<string, string> = {
     en: 'en',
-    'zh-TW': 'zh-TW',
+    'zh-TW': 'zh-Hant',
     ja: 'ja',
     fr: 'fr',
     de: 'de',
@@ -81,7 +81,7 @@ const footerData = getFooterData(locale);
       el.dataset.translatedLang = targetLang;
     });
 
-    const cacheKey = `aw_trans_page:${window.location.pathname}:${targetLang}`;
+    const cacheKey = `aw_trans_ms_page:${window.location.pathname}:${targetLang}`;
     try {
       await translateRootsWithCache(roots, cacheKey, 'zh-CN', targetLang);
     } catch {

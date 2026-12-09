@@ -12,6 +12,7 @@ export interface LocaleMeta {
   ogLocale: string;
   dateLocale: string;
   translateCode: string;
+  msTranslateCode: string;
 }
 
 export const LOCALE_META: Record<Locale, LocaleMeta> = {
@@ -23,6 +24,7 @@ export const LOCALE_META: Record<Locale, LocaleMeta> = {
     ogLocale: 'zh_CN',
     dateLocale: 'zh-CN',
     translateCode: 'zh-CN',
+    msTranslateCode: 'zh-Hans',
   },
   en: {
     code: 'en',
@@ -32,6 +34,7 @@ export const LOCALE_META: Record<Locale, LocaleMeta> = {
     ogLocale: 'en_US',
     dateLocale: 'en-US',
     translateCode: 'en',
+    msTranslateCode: 'en',
   },
   'zh-TW': {
     code: 'zh-TW',
@@ -41,6 +44,7 @@ export const LOCALE_META: Record<Locale, LocaleMeta> = {
     ogLocale: 'zh_TW',
     dateLocale: 'zh-TW',
     translateCode: 'zh-TW',
+    msTranslateCode: 'zh-Hant',
   },
   ja: {
     code: 'ja',
@@ -50,6 +54,7 @@ export const LOCALE_META: Record<Locale, LocaleMeta> = {
     ogLocale: 'ja_JP',
     dateLocale: 'ja-JP',
     translateCode: 'ja',
+    msTranslateCode: 'ja',
   },
   fr: {
     code: 'fr',
@@ -59,6 +64,7 @@ export const LOCALE_META: Record<Locale, LocaleMeta> = {
     ogLocale: 'fr_FR',
     dateLocale: 'fr-FR',
     translateCode: 'fr',
+    msTranslateCode: 'fr',
   },
   de: {
     code: 'de',
@@ -68,6 +74,7 @@ export const LOCALE_META: Record<Locale, LocaleMeta> = {
     ogLocale: 'de_DE',
     dateLocale: 'de-DE',
     translateCode: 'de',
+    msTranslateCode: 'de',
   },
   ru: {
     code: 'ru',
@@ -77,6 +84,7 @@ export const LOCALE_META: Record<Locale, LocaleMeta> = {
     ogLocale: 'ru_RU',
     dateLocale: 'ru-RU',
     translateCode: 'ru',
+    msTranslateCode: 'ru',
   },
 };
 
