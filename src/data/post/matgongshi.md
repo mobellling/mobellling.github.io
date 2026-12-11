@@ -1422,4 +1422,503 @@ $$
 4. 求定积分 $U=\int_a^b f(x)\,dx$。
 
 **理解.** 关键是"微元要选得对"：$dU$ 必须是量 $U$ 本身的增量形式，而不是随便乘个 $dx$。面积、体积、弧长、功、压力都是这样得到的。
+
+### 6.2 平面图形的面积
+
+**直角坐标（上下曲线）.** 若 $f(x)\ge g(x)$ 在 $[a,b]$ 上，
+
+$$
+A=\int_a^b\left[f(x)-g(x)\right]dx
+$$
+
+**直角坐标（左右曲线）.** 若 $\psi(y)\ge\varphi(y)$ 在 $[c,d]$ 上，
+
+$$
+A=\int_c^d\left[\psi(y)-\varphi(y)\right]dy
+$$
+
+**推导.** 在 $[x,x+dx]$ 上取高为 $f(x)-g(x)$、宽为 $dx$ 的窄条，面积微元 $dA=\left[f(x)-g(x)\right]dx$，积分即得。
+
+**极坐标.** 曲线 $r=r(\theta)$ 与射线 $\theta=\alpha$、$\theta=\beta$ 围成的扇形区域面积
+
+$$
+A=\frac{1}{2}\int_\alpha^\beta\left[r(\theta)\right]^2d\theta
+$$
+
+**推导.** 在 $[\theta,\theta+d\theta]$ 上取角度微元，这一小块近似成半径为 $r(\theta)$、圆心角为 $d\theta$ 的扇形，面积
+
+$$
+dA=\frac{1}{2}r^2\,d\theta
+$$
+
+积分即得。
+
+**例（心形线）.** $r=a(1+\cos\theta)$（$0\le\theta\le 2\pi$）围成的面积：
+
+$$
+A=\frac{1}{2}\int_0^{2\pi}a^2(1+\cos\theta)^2d\theta=\frac{a^2}{2}\int_0^{2\pi}\left(1+2\cos\theta+\cos^2\theta\right)d\theta=\frac{3\pi a^2}{2}
+$$
+
+其中用了 $\int_0^{2\pi}\cos\theta\,d\theta=0$、$\int_0^{2\pi}\cos^2\theta\,d\theta=\pi$。
+
+**参数方程.** 若 $x=\varphi(t),y=\psi(t)$（$\alpha\le t\le\beta$），曲线与 $x$ 轴及两端竖线围成的面积
+
+$$
+A=\int_\alpha^\beta\psi(t)\varphi'(t)\,dt
+$$
+
+（$y$ 全在 $x$ 轴上方取正；否则要加绝对值或分段。）
+
+### 6.3 体积
+
+#### 6.3.1 旋转体体积
+
+**绕 $x$ 轴（圆盘法）.**
+
+$$
+V=\pi\int_a^b\left[f(x)\right]^2dx
+$$
+
+**绕 $x$ 轴（两曲线之间的环）.** 若 $f(x)\ge g(x)\ge 0$，
+
+$$
+V=\pi\int_a^b\left\{\left[f(x)\right]^2-\left[g(x)\right]^2\right\}dx
+$$
+
+**绕 $y$ 轴（柱壳法）.**
+
+$$
+V=2\pi\int_a^b x\,f(x)\,dx\qquad (0\le a\le x\le b,\ f(x)\ge 0)
+$$
+
+**推导（圆盘法与柱壳法）.** 圆盘法：在 $[x,x+dx]$ 上取薄片，旋转得到半径 $f(x)$、高 $dx$ 的薄圆盘，体积 $dV=\pi f^2(x)dx$。柱壳法：同一薄片绕 $y$ 轴转一周，扫出半径 $x$、高 $f(x)$、厚 $dx$ 的薄柱壳，把柱壳展开成薄板，体积约 $2\pi x\cdot f(x)\,dx$。
+
+**例（$y=x^2$ 绕 $y$ 轴，$0\le x\le 1$）.**
+
+$$
+V=2\pi\int_0^1 x\cdot x^2\,dx=\frac{\pi}{2}
+$$
+
+用圆盘法验证：$x=\sqrt{y}$，$V=\pi\int_0^1\left(\sqrt{y}\right)^2dy=\frac{\pi}{2}$，两种方法一致。
+
+#### 6.3.2 已知平行截面面积的立体
+
+若垂直于 $x$ 轴的截面面积 $A(x)$ 已知，则
+
+$$
+V=\int_a^b A(x)\,dx
+$$
+
+**推导.** 在 $[x,x+dx]$ 上把立体近似成底面积 $A(x)$、高 $dx$ 的柱体，$dV=A(x)dx$。
+
+**例.** 一个底面半径 $R$、高 $h$ 的圆锥，用垂直于轴的截面（圆）算体积，得到 $V=\frac{1}{3}\pi R^2h$。更典型的是"底面为圆、截面为等边三角形"这类题，先写出 $A(x)$ 再积分。
+
+### 6.4 弧长
+
+**直角坐标.** 曲线 $y=f(x)$ 在 $[a,b]$ 上的弧长
+
+$$
+s=\int_a^b\sqrt{1+\left(f'(x)\right)^2}\,dx
+$$
+
+**参数方程.** $x=\varphi(t),y=\psi(t)$，$\alpha\le t\le\beta$：
+
+$$
+s=\int_\alpha^\beta\sqrt{\left(\varphi'(t)\right)^2+\left(\psi'(t)\right)^2}\,dt
+$$
+
+**极坐标.** $r=r(\theta)$，$\alpha\le\theta\le\beta$：
+
+$$
+s=\int_\alpha^\beta\sqrt{\left(r(\theta)\right)^2+\left(r'(\theta)\right)^2}\,d\theta
+$$
+
+**推导（三种形式其实是同一个 $ds$）.** 由勾股定理，弧微分
+
+$$
+ds=\sqrt{(dx)^2+(dy)^2}=\sqrt{1+(y')^2}\,dx
+$$
+
+对参数方程，$dx=\varphi'dt$、$dy=\psi'dt$，代入即得参数形式。对极坐标，$x=r\cos\theta$、$y=r\sin\theta$，由
+
+$$
+dx=(r'\cos\theta-r\sin\theta)d\theta,\qquad dy=(r'\sin\theta+r\cos\theta)d\theta
+$$
+
+平方相加，交叉项抵消，得
+
+$$
+ds=\sqrt{(r')^2+r^2}\,d\theta
+$$
+
+### 6.5 旋转曲面的面积
+
+曲线 $y=f(x)\ge 0$（$a\le x\le b$）绕 $x$ 轴旋转所得曲面的面积
+
+$$
+S=2\pi\int_a^b f(x)\sqrt{1+\left(f'(x)\right)^2}\,dx=2\pi\int_a^b y\,ds
+$$
+
+**推导.** 在 $[x,x+dx]$ 上，曲线段长 $ds$，旋转后近似成一个**圆台**的侧面：上下半径 $\approx f(x)$，母线长 $ds$。圆台侧面积 $=\pi(r_1+r_2)l\approx 2\pi f(x)ds$，故 $dS=2\pi y\,ds$。
+
+**易错点.** 旋转曲面面积只能用 $2\pi y\,ds$，**不能**写成 $2\pi y\,dx$；后者把斜着的母线当成水平段，会算小。弧长同理，不能直接用 $dx$ 代替 $ds$。
+
+### 6.6 物理应用
+
+**变力做功.** 力 $F(x)$ 沿 $x$ 轴从 $a$ 到 $b$ 做功
+
+$$
+W=\int_a^b F(x)\,dx
+$$
+
+**液体的压力.** 液面深度为 $x$ 处的水平窄条宽度 $w(x)$、高度 $dx$，压强 $p=\rho gx$，面积 $w(x)dx$，所以
+
+$$
+P=\rho g\int_a^b x\,w(x)\,dx
+$$
+
+**液体的静压力、抽水做功.** 抽水问题中，把深度 $x$ 处厚 $dx$ 的一层水提到池口，做的功 $dW=\rho g\,A(x)\,x\,dx$，其中 $A(x)$ 是该层水的面积。
+
+**质心（平面薄片、均匀密度）.** 由 $x$ 轴与 $y=f(x)$、$x=a$、$x=b$ 围成的曲边梯形：
+
+$$
+\bar{x}=\frac{\int_a^b x f(x)\,dx}{\int_a^b f(x)\,dx},\qquad \bar{y}=\frac{\frac{1}{2}\int_a^b\left[f(x)\right]^2dx}{\int_a^b f(x)\,dx}
+$$
+
+**推导（$\bar{y}$）.** 窄条微元的质心在 $\left(x,\frac{f(x)}{2}\right)$，质量微元 $dm=f(x)dx$，所以
+
+$$
+\bar{y}=\frac{\int\frac{f(x)}{2}\cdot f(x)\,dx}{\int f(x)\,dx}
+$$
+
+$\bar x$ 同理，用 $x\cdot f(x)dx$。
+
+**引力.** 细杆对质点的引力，把细杆切成质量微元 $dm=\rho\,dx$，每段对质点的引力 $dF=G\frac{m\,dm}{r^2}$，方向沿连线，再分解到坐标轴上积分。
+
+### 6.7 平均值与均方根
+
+连续函数 $f$ 在 $[a,b]$ 上的平均值
+
+$$
+\bar{f}=\frac{1}{b-a}\int_a^b f(x)\,dx
+$$
+
+均方根（有效值）
+
+$$
+f_{\mathrm{rms}}=\sqrt{\frac{1}{b-a}\int_a^b\left[f(x)\right]^2dx}
+$$
+
+**理解.** 交流电的"220V"就是电压的有效值（均方根），正弦波 $u=U_m\sin\omega t$ 的有效值是 $\frac{U_m}{\sqrt{2}}$。
+
+**推导（正弦有效值）.** 一周期内
+
+$$
+\frac{1}{T}\int_0^TU_m^2\sin^2\omega t\,dt=U_m^2\cdot\frac{1}{2}=\frac{U_m^2}{2}
+$$
+
+开方得 $\frac{U_m}{\sqrt{2}}$。
+
+### 6.8 建模套路小结
+
+1. **画图**：把区域、曲线、旋转轴画清楚，标出交点。
+2. **选变量**：直角坐标看"上下"还是"左右"更好写；圆、扇形、心形线优先极坐标；旋转轴是 $y$ 轴且写 $x=f(y)$ 麻烦时用柱壳法。
+3. **写微元**：面积 $dA=h\,dx$，体积 $dV=A(x)dx$ 或 $\pi f^2dx$，弧长 $ds=\sqrt{dx^2+dy^2}$。
+4. **定上下限**：解交点，注意对称性可以只算一半再乘 $2$。
+
+**易错点.** 极坐标面积公式里是 $\frac{1}{2}r^2$，别忘了那个 $\frac{1}{2}$；求两曲线围成的面积要先求交点、判断哪条在上；旋转体绕 $y$ 轴时若用圆盘法，积分变量必须换成 $y$，且被积函数写成 $x(y)$。
+
+## 7. 微分方程
+
+微分方程是"含未知函数及其导数的方程"。解它的思路很统一：先判断类型，套对应方法，最后别忘了常数 $C$ 和初始条件。
+
+### 7.1 基本概念
+
+- **阶**：方程中出现的最高阶导数的阶数
+- **通解**：含与阶数相同个数的独立任意常数的解
+- **特解**：用初始条件定出常数后的解
+- **初始条件**：如 $y(x_0)=y_0$、$y'(x_0)=y_0'$ 等
+- **线性 / 非线性**：关于未知函数及其各阶导数是否一次
+- **齐次 / 非齐次**（线性方程）：右端是否为零
+
+**理解.** 一阶方程的通解含一个常数，几何上是一族曲线（积分曲线）；初始条件就是从这族曲线里挑一条。
+
+### 7.2 可分离变量方程
+
+形如
+
+$$
+\frac{dy}{dx}=f(x)g(y)
+$$
+
+当 $g(y)\neq 0$ 时，两边除以 $g(y)$、乘以 $dx$：
+
+$$
+\frac{dy}{g(y)}=f(x)\,dx
+$$
+
+两边积分得通解
+
+$$
+\int\frac{dy}{g(y)}=\int f(x)\,dx+C
+$$
+
+**推导.** 设 $G$ 是 $\frac{1}{g}$ 的原函数，$F$ 是 $f$ 的原函数。对 $\frac{dy}{g(y)}=f(x)dx$ 两边积分，左边由第一类换元法得 $G(y)$，所以 $G(y)=F(x)+C$。再对 $x$ 求导验证：$G'(y)y'=F'(x)$，即 $\frac{y'}{g(y)}=f(x)$，正是原方程。
+
+**例.** $y'=xy$。分离得 $\frac{dy}{y}=x\,dx$，积分 $\ln|y|=\frac{x^2}{2}+C$，所以
+
+$$
+y=Ce^{\frac{x^2}{2}}
+$$
+
+**易错点.** 分离时要考虑 $g(y)=0$ 的解是否被丢掉。$y'=xy$ 中 $y\equiv 0$ 也是解，它已经包含在 $C=0$ 里；但 $y'=y^2$ 中 $y\equiv 0$ 是解，而通解 $y=-\frac{1}{x+C}$ 取不到它，要单独写。
+
+### 7.3 齐次方程
+
+形如
+
+$$
+\frac{dy}{dx}=\varphi\left(\frac{y}{x}\right)
+$$
+
+令 $u=\frac{y}{x}$，即 $y=ux$，则
+
+$$
+\frac{dy}{dx}=u+x\frac{du}{dx}
+$$
+
+代回得
+
+$$
+u+x\frac{du}{dx}=\varphi(u)\ \Longrightarrow\ x\frac{du}{dx}=\varphi(u)-u
+$$
+
+这是关于 $u$ 的可分离变量方程：
+
+$$
+\int\frac{du}{\varphi(u)-u}=\int\frac{dx}{x}+C=\ln|x|+C
+$$
+
+**例.** $y'=\frac{y}{x}+\tan\frac{y}{x}$。令 $u=\frac{y}{x}$：
+
+$$
+x\frac{du}{dx}=\tan u\ \Longrightarrow\ \int\cot u\,du=\int\frac{dx}{x}
+$$
+
+$$
+\ln|\sin u|=\ln|x|+C\ \Longrightarrow\ \sin\frac{y}{x}=Cx
+$$
+
+**理解.** 判断齐次的办法：把 $x$ 换成 $tx$、$y$ 换成 $ty$（$t>0$），右端不变，就是齐次的。
+
+### 7.4 一阶线性微分方程
+
+标准形：
+
+$$
+\frac{dy}{dx}+P(x)y=Q(x)
+$$
+
+通解公式：
+
+$$
+y=e^{-\int P(x)dx}\left[\int Q(x)e^{\int P(x)dx}dx+C\right]
+$$
+
+**推导（积分因子法）.** 两边同乘 $e^{\int P\,dx}$，注意
+
+$$
+\left[ye^{\int P\,dx}\right]'=y'e^{\int P\,dx}+yP(x)e^{\int P\,dx}=e^{\int P\,dx}\left(y'+Py\right)
+$$
+
+所以左端恰好是一个乘积的导数：
+
+$$
+\left[ye^{\int P\,dx}\right]'=Q(x)e^{\int P\,dx}
+$$
+
+两边积分，再乘回 $e^{-\int P\,dx}$ 即得通解公式。
+
+**推导（常数变易法）.** 先解齐次方程 $y'+Py=0$，得 $y=Ce^{-\int P\,dx}$。设非齐次解为 $y=C(x)e^{-\int P\,dx}$，代入原方程：
+
+$$
+C'(x)e^{-\int P\,dx}=Q(x)\ \Longrightarrow\ C(x)=\int Q(x)e^{\int P\,dx}dx+C
+$$
+
+结果与积分因子法一致。
+
+**易错点.** 用公式前必须把方程化成**标准形**（$y'$ 的系数为 $1$）。例如 $xy'+2y=x^2$ 要先写成 $y'+\frac{2}{x}y=x$，此时 $P=\frac{2}{x}$、$Q=x$。
+
+### 7.5 伯努利方程
+
+$$
+\frac{dy}{dx}+P(x)y=Q(x)y^n\qquad(n\neq 0,1)
+$$
+
+两边除以 $y^n$，令 $z=y^{1-n}$，则 $z'=(1-n)y^{-n}y'$，方程化为线性方程
+
+$$
+z'+(1-n)P(x)z=(1-n)Q(x)
+$$
+
+**推导.** 原方程两边乘 $(1-n)y^{-n}$：
+
+$$
+(1-n)y^{-n}y'+(1-n)P(x)y^{1-n}=(1-n)Q(x)
+$$
+
+左边第一项正是 $z'$，第二项是 $(1-n)Pz$，于是得到关于 $z$ 的一阶线性方程。
+
+### 7.6 可降阶的高阶方程
+
+**$y^{(n)}=f(x)$ 型.** 逐次积分 $n$ 次，每次添一个常数。
+
+**$y''=f(x,y')$ 型（不显含 $y$）.** 令 $p=y'$，则 $y''=p'$，方程降为关于 $p$ 的一阶方程
+
+$$
+p'=f(x,p)
+$$
+
+解出 $p$ 后再积分一次得 $y$。
+
+**$y''=f(y,y')$ 型（不显含 $x$）.** 令 $p=y'$，把 $p$ 看成 $y$ 的函数，则
+
+$$
+y''=\frac{dp}{dx}=\frac{dp}{dy}\cdot\frac{dy}{dx}=p\frac{dp}{dy}
+$$
+
+方程变成
+
+$$
+p\frac{dp}{dy}=f(y,p)
+$$
+
+**例.** $y''=2y$（不显含 $x$）。令 $p=y'$，$p\frac{dp}{dy}=2y$，积分 $p^2=2y^2+C_1$，再解 $y'=\pm\sqrt{2y^2+C_1}$（可分离）。
+
+### 7.7 二阶常系数线性齐次方程
+
+$$
+y''+py'+qy=0\qquad(p,q\ \text{为常数})
+$$
+
+**特征方程**：
+
+$$
+r^2+pr+q=0
+$$
+
+**推导（特征方程怎么来的）.** 猜解的形状是 $y=e^{rx}$，代入方程：
+
+$$
+\left(r^2+pr+q\right)e^{rx}=0
+$$
+
+$e^{rx}\neq 0$，所以必须有 $r^2+pr+q=0$。
+
+由判别式分三种情形：
+
+**(1) 两个相异实根 $r_1\neq r_2$：**
+
+$$
+y=C_1e^{r_1x}+C_2e^{r_2x}
+$$
+
+**(2) 重根 $r_1=r_2=r$：**
+
+$$
+y=\left(C_1+C_2x\right)e^{rx}
+$$
+
+**(3) 共轭复根 $r=\alpha\pm\beta i$（$\beta\neq 0$）：**
+
+$$
+y=e^{\alpha x}\left(C_1\cos\beta x+C_2\sin\beta x\right)
+$$
+
+**推导（重根时为什么要乘 $x$）.** 已知一个解 $y_1=e^{rx}$。设另一个解为 $y_2=u(x)e^{rx}$，代入方程。由 $r^2+pr+q=0$ 且 $r=-\frac{p}{2}$，代入化简后 $u$ 满足
+
+$$
+u''=0
+$$
+
+所以 $u=C_1+C_2x$，即第二个解是 $xe^{rx}$。
+
+**推导（复根情形）.** 特征方程的复根给出复值解 $e^{(\alpha+i\beta)x}=e^{\alpha x}\left(\cos\beta x+i\sin\beta x\right)$（欧拉公式）。取实部与虚部，就得到两个实值解 $e^{\alpha x}\cos\beta x$、$e^{\alpha x}\sin\beta x$。
+
+**理解.** 三种情形对应"两个不同的衰减/增长模式"、"临界阻尼"、"振荡"；弹簧振子的三种运动状态就是这三条。
+
+### 7.8 二阶常系数线性非齐次方程
+
+$$
+y''+py'+qy=f(x)
+$$
+
+通解结构：
+
+$$
+y=Y(x)+y^{*}(x)
+$$
+
+其中 $Y$ 是齐次方程的通解，$y^{*}$ 是非齐次方程的一个**特解**。
+
+**待定系数法（$f(x)=P_m(x)e^{\lambda x}$ 型）.** 设
+
+$$
+y^{*}=x^{k}Q_m(x)e^{\lambda x}
+$$
+
+其中 $Q_m$ 是与 $P_m$ 同次的待定多项式，$k$ 的取法：
+
+- $\lambda$ 不是特征根：$k=0$
+- $\lambda$ 是特征方程的单根：$k=1$
+- $\lambda$ 是特征方程的重根：$k=2$
+
+**推导（$k$ 为什么这样取）.** 把 $y^{*}$ 代入左端，算子 $L=\frac{d^2}{dx^2}+p\frac{d}{dx}+q$ 作用在 $Q_m(x)e^{\lambda x}$ 上得到形如 $\tilde{Q}_m(x)e^{\lambda x}$ 的式子。若 $\lambda$ 是特征根，$e^{\lambda x}$ 这一因子会让常数项被"吃掉"，需要乘 $x$ 提次；$\lambda$ 是 $k$ 重根就乘 $x^k$。
+
+**待定系数法（$f(x)=e^{\lambda x}\left[P_l(x)\cos\omega x+R_n(x)\sin\omega x\right]$ 型）.** 设
+
+$$
+y^{*}=x^{k}e^{\lambda x}\left[M_s(x)\cos\omega x+N_s(x)\sin\omega x\right],\qquad s=\max\{l,n\}
+$$
+
+其中 $k=0$ 若 $\lambda\pm i\omega$ 不是特征根，$k=1$ 若是特征根。
+
+**叠加原理.** 若 $f=f_1+f_2$，$y_1^{*}$ 是 $f_1$ 对应的特解，$y_2^{*}$ 是 $f_2$ 对应的特解，则 $y_1^{*}+y_2^{*}$ 是 $f$ 的特解。
+
+**例.** $y''+y=x$。特征根 $\pm i$，齐次通解 $Y=C_1\cos x+C_2\sin x$。$f=x$ 是 $P_1(x)e^{0x}$，$\lambda=0$ 不是特征根，设 $y^{*}=ax+b$，代入得 $a=1$、$b=0$，所以 $y^{*}=x$。通解
+
+$$
+y=C_1\cos x+C_2\sin x+x
+$$
+
+### 7.9 欧拉方程
+
+$$
+x^2y''+pxy'+qy=f(x)\qquad(x>0)
+$$
+
+令 $x=e^{t}$（即 $t=\ln x$），则
+
+$$
+xy'=\frac{dy}{dt},\qquad x^2y''=\frac{d^2y}{dt^2}-\frac{dy}{dt}
+$$
+
+**推导.** 由链式法则 $\frac{dy}{dx}=\frac{dy}{dt}\cdot\frac{dt}{dx}=\frac{1}{x}\frac{dy}{dt}$，所以 $xy'=\frac{dy}{dt}$。再求一次：
+
+$$
+y''=\frac{d}{dx}\left(\frac{1}{x}\frac{dy}{dt}\right)=-\frac{1}{x^2}\frac{dy}{dt}+\frac{1}{x^2}\frac{d^2y}{dt^2}
+$$
+
+两边乘 $x^2$ 即得。代换后变成常系数线性方程。
+
+### 7.10 解题流程小结
+
+1. **看阶数**：一阶的常见类型是可分离、齐次、线性、伯努利；二阶看是否常系数、是否线性、是否齐次。
+2. **化成标准形**：一阶线性要把 $y'$ 系数化为 $1$；常系数方程要写特征方程。
+3. **求通解**：该带几个常数就带几个。
+4. **代初始条件**：先代 $y$，再代 $y'$，解方程组定常数。
+5. **回代检验**：把解代回原方程看一眼，能拦住大部分计算错误。
+
+**易错点.** 一阶线性公式里的两个积分**不能**乱约；$\int P\,dx$ 不再加常数（常数会被吸收进 $C$）；含 $y^n$ 的项不是线性方程，别硬套线性公式；非齐次特解设形式时，一定要先写出特征根，判断 $k$ 取 $0$、$1$ 还是 $2$。
+
 > 未完待续……（之后继续在这里更新）
