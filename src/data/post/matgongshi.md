@@ -1,7 +1,7 @@
 ---
-publishDate: 2026-11-11T22:00:00Z
+publishDate: 2026-12-11T11:00:00Z
 author: Mobell
-title: 高等数学公式(更新到定积分) 
+title: 高等数学公式(更新到微分方程) 
 excerpt: 高数是物理、计算机等学科的共同底座，真正难的不是把公式背下来，而是知道每个公式从哪里来、什么时候能用。这篇文章把高数的核心公式按章节整理成一份随时可查的手册，并对其中较复杂的公式补上了推导过程。
 image: /images/blog/matgongshi.webp
 imageAlt: 高等数学公式文章封面插画
