@@ -97,7 +97,7 @@ test('resolveRequestPath 拒绝解码后越界路径', () => {
     if (result.ok) {
       assert.ok(
         result.filePath === root || result.filePath.startsWith(root + path.sep),
-        `${input} 解析结果越界：${result.filePath}`,
+        `${input} 解析结果越界：${result.filePath}`
       );
     } else {
       assert.ok([400, 403].includes(result.status), `${input} 状态码异常`);

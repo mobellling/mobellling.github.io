@@ -1,0 +1,31 @@
+---
+import { parseUrl } from 'unpic';
+import type { Post } from '~/types';
+import Image from '~/components/common/Image.astro';
+
+interface Props {
+  post: Post;
+  src: NonNullable<Post['image']>;
+  sizes?: string;
+  hover?: boolean;
+}
+
+const { post, src, sizes = '(max-width: 768px) 100vw, 50vw', hover = false } = Astro.props;
+// Keep the original aspect ratio when the image pipeline can resize it.
+const needsHeight = typeof src === 'string' && !(src.startsWith('http') && parseUrl(src));
+const { imageFit = 'cover', imagePosition = '50% 50%' } = post;
+---
+
+<Image
+  src={src}
+  layout="none"
+  class:list={['block w-full h-full', hover && 'transition duration-500 group-hover:scale-[1.02]']}
+  style={`object-fit:${imageFit};object-position:${imagePosition}`}
+  widths={[400, 900]}
+  width={900}
+  height={needsHeight ? 506 : undefined}
+  sizes={sizes}
+  alt={post.imageAlt || post.title}
+  format="webp"
+  fetchpriority={hover ? 'low' : undefined}
+/>

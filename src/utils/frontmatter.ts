@@ -1,3 +1,4 @@
+import { visit, SKIP } from 'unist-util-visit';
 import getReadingTime from 'reading-time';
 import { toString } from 'mdast-util-to-string';
 import type { RehypePlugin, RemarkPlugin } from '@astrojs/markdown-remark';
@@ -34,4 +35,25 @@ export const responsiveTablesRehypePlugin: RehypePlugin = () => {
       }
     }
   };
+};
+
+// Leave chaptered notes as escaped TeX. Other posts still use server-side KaTeX.
+export const markEquations: RehypePlugin = () => (tree, file) => {
+  if (!file.data.astro?.frontmatter?.chapters) return;
+  visit(tree, 'element', (node) => {
+    const first = node.children[0];
+    const display = node.tagName === 'pre';
+    const code = display && first?.type === 'element' ? first : node;
+    const classes = code.properties.className;
+    if (code.tagName !== 'code' || !Array.isArray(classes) || !classes.includes('language-math')) return;
+    const tex = code.children.map((child) => (child.type === 'text' ? child.value : '')).join('');
+    node.tagName = display ? 'div' : 'span';
+    node.properties = {
+      className: ['notranslate'],
+      'data-pagefind-ignore': '',
+      'data-tex': display ? 'display' : 'inline',
+    };
+    node.children = [{ type: 'text', value: tex }];
+    return SKIP;
+  });
 };

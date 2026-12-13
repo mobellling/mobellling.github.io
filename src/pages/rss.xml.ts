@@ -36,7 +36,7 @@ export const GET = async () => {
     xmlns: { atom: 'http://www.w3.org/2005/Atom' },
     customData: [
       `<language>${I18N?.language || 'en'}</language>`,
-      `<lastBuildDate>${new Date().toUTCString()}</lastBuildDate>`,
+      `<lastBuildDate>${new Date(Math.max(0, ...posts.map((post) => (post.updateDate ?? post.publishDate).getTime()))).toUTCString()}</lastBuildDate>`,
       `<atom:link href="${new URL(getPermalink('rss.xml', 'asset'), import.meta.env.SITE)}" rel="self" type="application/rss+xml" />`,
     ].join(''),
   });

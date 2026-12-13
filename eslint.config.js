@@ -61,6 +61,22 @@ export default [
     },
   },
   {
-    ignores: ['dist', 'node_modules', '.github', 'types.generated.d.ts', '.astro'],
+    ignores: [
+      'dist',
+      'node_modules',
+      '.github',
+      'types.generated.d.ts',
+      '.astro',
+      '.tmp/**',
+      'releases/**',
+      'apps/windows/site/**',
+      'apps/windows/out/**',
+      'apps/windows/dist-package/**',
+      'apps/android/.build/**',
+      'apps/android/.toolchain/**',
+      'apps/android/app/src/main/assets/www/**',
+      'apps/android/build/**',
+      'ios-app/build/**',
+    ],
   },
 ];

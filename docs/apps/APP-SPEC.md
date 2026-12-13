@@ -54,21 +54,20 @@
 ### 5.1 检测
 
 ```
-GET https://mobellling.github.io/_hash?_t=<当前毫秒时间戳>
+GET https://mobellling.github.io/_content-version?_t=<当前毫秒时间戳>
 请求头: Cache-Control: no-cache
 超时: 15s（失败静默，重试即可）
-成功条件: HTTP 200 且 body 是非空文本
-fingerprint = SHA-256(body 原始字节) 的小写 hex
+成功条件: HTTP 200，正文去掉首尾空白后为 v1: 加 64 位小写十六进制摘要，直接用作 fingerprint。
 ```
 
-- 用 `_hash` 内容哈希判断「网站是否变了」，**不要**依赖 `ETag`/`Last-Modified`（GitHub Pages 缓存行为不稳定）。
+- 仅在 HTTP 404 时回退到旧版 /_hash，使用清单原始字节的 SHA-256。切换协议时静默重建基线。内容版本排除 Pagefind 生成文件，完整清单仍校验所有文件。
 - 请求必须加随机 `_t` 参数绕过 CDN 缓存。
 
 ### 5.2 持久化状态
 
 | key                     | 含义                                   |
 | ----------------------- | -------------------------------------- |
-| `siteBaseline`          | 上一次确认的 `_hash` fingerprint        |
+| `siteBaseline`          | 上一次确认的内容版本或旧版清单指纹        |
 | `siteBaselineAt`        | 该 fingerprint 的确认时间（ISO / 毫秒）|
 | `siteLastNotified`      | 最近一次已通知的 fingerprint            |
 | `siteLastCheckAt`       | 最近一次检查时间                        |
@@ -206,7 +205,7 @@ GET https://mobellling.github.io/app/latest.json?_t=<ms>   // no-cache, 15s 超�
     - `https://dl.google.com/android/repository/platform-36-ext19_r01.zip`（找到 `android.jar`）
     - 不要用 sdkmanager（避免额外 150MB 与网络问题）。下载后可校验 zip 是否完整。
   - 流程：`aapt2 compile --dir res -o compiled.zip` → `aapt2 link`（`-I android.jar --manifest ... -A assets/www --java gen --min-sdk-version 24 --target-sdk-version 36`）→ `javac --release 17`（android.jar 为 classpath）→ `d8 --release --min-api 24` → 把 `classes.dex` 打进 APK → `zipalign -f 4` → `apksigner sign` → `apksigner verify`。
-  - 签名：keystore `apps/android/keystore/mobellsite.keystore`（若不存在用本机 `keytool` 生成：alias `mobellsite`，`-keyalg RSA -keysize 2048 -validity 36500`，storepass/keypass 写进 `apps/android/keystore/README.md`，**同一密码**）。该 keystore 是未来升级 APK 的唯一凭证，构建后保留在仓库工作区并提醒用户备份；构建脚本不要覆盖已有 keystore。
+Android 签名沿用原密钥，配置见仓库内 apps/android/keystore/README.md。
   - 产物 `releases/android/MobellSite-1.0.0-android.apk`，并生成 `releases/android/SHA256SUMS.txt`。
   - 构建脚本支持 `-SkipDownload`（工具链已就绪时）。
 - 验证并记录：`aapt2 dump badging`（包名/版本/权限/label）、`apksigner verify --verbose`、`unzip -l` 确认 `classes.dex`、`assets/www/index.html`、`res/mipmap-xxxhdpi/ic_launcher.png` 存在。

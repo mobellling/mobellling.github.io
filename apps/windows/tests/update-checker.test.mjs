@@ -82,7 +82,7 @@ test('网站更新：首次基线不通知，变化时通知且同一指纹只�
     state,
     persistState: () => {},
     currentVersion: APP_VERSION,
-    fetchImpl: async () => textResponse(body),
+    fetchImpl: async (url) => (url.includes('_content-version') ? textResponse('', 404) : textResponse(body)),
     onSiteUpdated: (event) => events.push(event),
   });
 
@@ -115,7 +115,7 @@ test('网站更新：基线回退到已通知指纹时不重复通知', async ()
   const checker = new UpdateChecker({
     state,
     persistState: () => {},
-    fetchImpl: async () => textResponse(body),
+    fetchImpl: async (url) => (url.includes('_content-version') ? textResponse('', 404) : textResponse(body)),
     onSiteUpdated: (event) => events.push(event),
   });
 
@@ -141,7 +141,7 @@ test('网站更新：通知关闭时不发系统通知但保留应用内提示�
     state,
     persistState: () => {},
     notificationsEnabled: () => false,
-    fetchImpl: async () => textResponse(body),
+    fetchImpl: async (url) => (url.includes('_content-version') ? textResponse('', 404) : textResponse(body)),
     onSiteUpdated: (event) => events.push(event),
   });
 
@@ -163,7 +163,8 @@ test('网站更新：检查失败不改基线、不通知', async () => {
   const checker = new UpdateChecker({
     state,
     persistState: () => {},
-    fetchImpl: async () => {
+    fetchImpl: async (url) => {
+      if (url.includes('_content-version')) return textResponse('', 404);
       if (fail) throw new Error('network down');
       return textResponse(body);
     },
@@ -188,7 +189,8 @@ test('网站更新：并发请求最多一个在飞（busy）', async () => {
   const checker = new UpdateChecker({
     state,
     persistState: () => {},
-    fetchImpl: async () => {
+    fetchImpl: async (url) => {
+      if (url.includes('_content-version')) return textResponse('', 404);
       await gate;
       return textResponse('hash-a');
     },
@@ -260,4 +262,24 @@ test('软件更新：同版本/低版本为 current，缺失清单为 missing', 
     fetchImpl: async () => jsonResponse({ schema: 1, apps: {} }),
   });
   assert.equal((await invalid.checkAppUpdate()).status, 'invalid');
+});
+
+test('内容版本优先，协议迁移不误报，失败不回退到不同基线', async () => {
+  const state = makeState();
+  state.siteBaseline = sha256Hex(Buffer.from('legacy'));
+  let version = 'v1:' + 'a'.repeat(64);
+  const checker = new UpdateChecker({
+    state,
+    persistState: () => {},
+    fetchImpl: async (url) => {
+      assert.match(url, /_content-version/);
+      return textResponse(version);
+    },
+  });
+  assert.equal((await checker.checkSiteUpdate()).status, 'baseline');
+  assert.equal((await checker.checkSiteUpdate()).status, 'unchanged');
+  version = 'invalid';
+  assert.equal((await checker.checkSiteUpdate()).status, 'error');
+  version = 'v1:' + 'b'.repeat(64);
+  assert.equal((await checker.checkSiteUpdate()).status, 'updated');
 });

@@ -4,7 +4,9 @@ author: 倾忆雨
 title: Arrogance
 excerpt: 期待是什么呢?是长辈殷切的目光，灵犀相通的偶遇驱散暑气的晚风；又是午后聒噪冗长的蝉鸣和卧室中褶皱的床单，掌中紧紧握住的手机与心底萦怀难敛的情思；是那些我们一遍遍临摹的、崭新的、盈溢着希望的未来。
 image: https://pub.mini-tools.uk/permanent/eeb49acf-16c5-46a0-8b87-438f10cd6a42.webp
-imageAlt: headpicture
+imagePosition: '50% 27%'
+imageFit: cover
+imageAlt: 银发人物与粉色玫瑰
 category: Other
 tags:
 - 思考

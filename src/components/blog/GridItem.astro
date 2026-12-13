@@ -2,7 +2,7 @@
 import { APP_BLOG } from 'astrowind:config';
 import type { Post } from '~/types';
 
-import Image from '~/components/common/Image.astro';
+import PostCover from './PostCover.astro';
 
 import { findImage } from '~/utils/images';
 import { getPermalink } from '~/utils/permalinks';
@@ -17,44 +17,22 @@ const locale = getLocaleFromUrl(Astro.url);
 const image = await findImage(post.image);
 
 const link = APP_BLOG?.post?.isEnabled ? getLocalizedPath(getPermalink(post.permalink, 'post'), locale) : '';
+const CoverLink = link ? 'a' : 'div';
 ---
 
 <article class="mb-6 transition">
-  <div class="relative bg-gray-400 dark:bg-slate-700 rounded shadow-lg mb-6">
-    {
-      image &&
-        (link ? (
-          <a href={link}>
-            <Image
-              src={image}
-              class="w-full md:h-full object-cover rounded shadow-lg bg-gray-400 dark:bg-slate-700"
-              widths={[400, 900]}
-              width={900}
-              height={506}
-              sizes="(max-width: 900px) 400px, 900px"
-              alt={post.title}
-              format="webp"
-              loading="lazy"
-              decoding="async"
-            />
-          </a>
-        ) : (
-          <Image
-            src={image}
-            class="w-full md:h-full object-cover rounded shadow-lg bg-gray-400 dark:bg-slate-700"
-            widths={[400, 900]}
-            width={900}
-            height={506}
-            sizes="(max-width: 900px) 400px, 900px"
-            alt={post.title}
-            format="webp"
-            loading="lazy"
-            decoding="async"
-          />
-        ))
-    }
-  </div>
-
+  {
+    image && (
+      <CoverLink
+        href={link || undefined}
+        class="relative block aspect-video mb-6 overflow-hidden rounded shadow-lg bg-gray-100 dark:bg-slate-700"
+      >
+        <div class="absolute inset-0">
+          <PostCover post={post} src={image} />
+        </div>
+      </CoverLink>
+    )
+  }
   <h3 class="text-xl sm:text-2xl font-bold leading-tight mb-2 font-heading dark:text-slate-300">
     {
       link ? (

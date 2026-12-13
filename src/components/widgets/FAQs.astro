@@ -1,4 +1,5 @@
 ---
+import { createHash } from 'node:crypto';
 import { Icon } from 'astro-icon/components';
 import Button from '~/components/ui/Button.astro';
 import Headline from '~/components/ui/Headline.astro';
@@ -28,7 +29,13 @@ const columnsClass = getColumnsClass(columns, 'max-w-4xl');
 // only applies to the classic always-open layout (`collapsible={false}`).
 // One <details name="…"> group per widget instance, so opening a question
 // closes the others of the same FAQ (native exclusive accordion, no JS).
-const groupName = `faq-${id ?? Math.random().toString(36).slice(2, 8)}`;
+const groupName = `faq-${
+  id ??
+  createHash('sha256')
+    .update(JSON.stringify([title, items]))
+    .digest('hex')
+    .slice(0, 12)
+}`;
 
 // Plain-text version of the answers for the FAQPage structured data.
 const stripHtml = (html = '') =>

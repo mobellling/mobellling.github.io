@@ -2,11 +2,13 @@ import { visit } from 'unist-util-visit';
 
 import { fetchRemoteImageSize, type ImageSize } from './image-size';
 
+import type { RehypePlugin } from '@astrojs/markdown-remark';
+
 /** Adds intrinsic width/height to Markdown images so lazy-loaded content does not shift layout. */
-export default function rehypeImageSize() {
-  return async (tree: any) => {
-    const images: any[] = [];
-    visit(tree, 'element', (node: any) => {
+const rehypeImageSize: RehypePlugin = () => {
+  return async (tree) => {
+    const images: Extract<(typeof tree.children)[number], { type: 'element' }>[] = [];
+    visit(tree, 'element', (node) => {
       if (node.tagName !== 'img') return;
       const src = node.properties?.src;
       if (typeof src !== 'string' || !/^https?:\/\//i.test(src)) return;
@@ -32,4 +34,5 @@ export default function rehypeImageSize() {
       node.properties.height = size.height;
     }
   };
-}
+};
+export default rehypeImageSize;

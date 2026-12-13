@@ -48,6 +48,7 @@ const showPrompt = locale !== sourceLang;
           </span>
         </div>
 
+        <small>{t('translate.notice')}</small>
         <div class="flex items-center gap-2 shrink-0">
           <button
             id="aw-translate-toggle-btn"
@@ -63,7 +64,7 @@ const showPrompt = locale !== sourceLang;
 }
 
 <script>
-  import { collectTranslatableTextNodes, translateTextBatch } from '~/i18n/client-translate';
+  import { collectTranslatableTextNodes, translateCached } from '~/i18n/client-translate';
 
   const initAutoTranslate = () => {
     const banner = document.getElementById('aw-auto-translate-banner');
@@ -113,33 +114,13 @@ const showPrompt = locale !== sourceLang;
       statusEl.textContent = msgTranslating;
 
       try {
-        let translated: string[] | null = null;
-        try {
-          const cached = sessionStorage.getItem(cacheKey);
-          if (cached) {
-            const parsed = JSON.parse(cached);
-            if (Array.isArray(parsed) && parsed.length === originals.length) {
-              translated = parsed;
-            }
-          }
-        } catch {
-          // ignore storage errors
-        }
-
-        if (!translated) {
-          translated = await translateTextBatch(originals, sourceLang, targetLang);
-          try {
-            sessionStorage.setItem(cacheKey, JSON.stringify(translated));
-          } catch {
-            // ignore quota errors
-          }
-        }
-
+        const translated = await translateCached(originals, cacheKey, sourceLang, targetLang, applyTexts);
         applyTexts(translated);
         isTranslated = true;
         statusEl.textContent = msgTranslated;
         toggleBtn.textContent = msgBtnOriginal;
       } catch {
+        applyTexts(originals);
         statusEl.textContent = msgError;
         toggleBtn.textContent = msgBtnTranslate;
         isTranslated = false;

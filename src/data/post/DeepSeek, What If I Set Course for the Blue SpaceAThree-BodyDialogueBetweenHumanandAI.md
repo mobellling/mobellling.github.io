@@ -4,7 +4,9 @@ author: DreamCloud
 title: \*DeepSeek, What If I Set Course for the Blue Space?*/ — A Three-Body Dialogue Between Human and AI
 excerpt: The following is a brief exchange between myself and an AI, which is now publish…
 image: /images/ds.webp
-imageAlt: Animi girl
+imagePosition: '50% 36%'
+imageFit: cover
+imageAlt: 戴墨镜的蓝发卡通人物
 category: Other
 tags:
   - 博客

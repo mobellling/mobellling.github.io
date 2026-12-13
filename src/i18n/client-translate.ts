@@ -1,19 +1,14 @@
-const SKIP_TAGS = new Set([
-  'CODE',
-  'PRE',
-  'SCRIPT',
-  'STYLE',
-  'NOSCRIPT',
-  'SVG',
-  'MATH',
-  'TEXTAREA',
-  'INPUT',
-  'TIME',
-]);
+const SKIP_TAGS = new Set(['CODE', 'PRE', 'SCRIPT', 'STYLE', 'NOSCRIPT', 'SVG', 'MATH', 'TEXTAREA', 'INPUT', 'TIME']);
 
 const MAX_MS_BATCH_ITEMS = 25;
 const MAX_MS_BATCH_CHARS = 4000;
 const MAX_FALLBACK_CHUNK_CHARS = 450;
+
+let navigation = new AbortController();
+document.addEventListener('astro:before-swap', () => {
+  navigation.abort();
+  navigation = new AbortController();
+});
 
 let cachedMsToken: { token: string; expiresAt: number } | null = null;
 
@@ -56,7 +51,8 @@ export function collectTranslatableTextNodes(roots: Element[]): Text[] {
 async function translateWithChromeAI(
   texts: string[],
   sourceLang: string,
-  targetLang: string
+  targetLang: string,
+  signal: AbortSignal
 ): Promise<string[] | null> {
   try {
     const win = window as unknown as {
@@ -73,6 +69,7 @@ async function translateWithChromeAI(
     });
     const out: string[] = [];
     for (const text of texts) {
+      signal.throwIfAborted();
       out.push(await translator.translate(text));
     }
     return out;
@@ -87,7 +84,7 @@ function toMsLang(lang: string): string {
   return lang;
 }
 
-async function getMicrosoftAuthToken(): Promise<string> {
+async function getMicrosoftAuthToken(signal: AbortSignal): Promise<string> {
   if (cachedMsToken && Date.now() < cachedMsToken.expiresAt) {
     return cachedMsToken.token;
   }
@@ -95,7 +92,7 @@ async function getMicrosoftAuthToken(): Promise<string> {
   const timer = setTimeout(() => controller.abort(), 8000);
   try {
     const res = await fetch('https://edge.microsoft.com/translate/auth', {
-      signal: controller.signal,
+      signal: AbortSignal.any([controller.signal, signal]),
     });
     if (!res.ok) throw new Error(`Microsoft auth HTTP ${res.status}`);
     const token = (await res.text()).trim();
@@ -110,8 +107,8 @@ async function getMicrosoftAuthToken(): Promise<string> {
   }
 }
 
-async function translateBatchMicrosoft(texts: string[], targetLang: string): Promise<string[]> {
-  const token = await getMicrosoftAuthToken();
+async function translateBatchMicrosoft(texts: string[], targetLang: string, signal: AbortSignal): Promise<string[]> {
+  const token = await getMicrosoftAuthToken(signal);
   const to = toMsLang(targetLang);
   const results: string[] = new Array(texts.length);
 
@@ -134,7 +131,7 @@ async function translateBatchMicrosoft(texts: string[], targetLang: string): Pro
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(body),
-        signal: controller.signal,
+        signal: AbortSignal.any([controller.signal, signal]),
       });
       if (!res.ok) throw new Error(`Microsoft translate HTTP ${res.status}`);
       const data = (await res.json()) as Array<{ translations?: Array<{ text?: string }> }>;
@@ -172,7 +169,12 @@ function toMyMemoryLang(lang: string): string {
   return lang;
 }
 
-async function translateSingleMyMemory(text: string, sourceLang: string, targetLang: string): Promise<string> {
+async function translateSingleMyMemory(
+  text: string,
+  sourceLang: string,
+  targetLang: string,
+  signal: AbortSignal
+): Promise<string> {
   const sl = toMyMemoryLang(sourceLang);
   const tl = toMyMemoryLang(targetLang);
   const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(
@@ -181,7 +183,7 @@ async function translateSingleMyMemory(text: string, sourceLang: string, targetL
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 8000);
   try {
-    const res = await fetch(url, { signal: controller.signal });
+    const res = await fetch(url, { signal: AbortSignal.any([controller.signal, signal]) });
     if (!res.ok) throw new Error(`MyMemory HTTP ${res.status}`);
     const data = await res.json();
     const translated = data?.responseData?.translatedText;
@@ -192,15 +194,22 @@ async function translateSingleMyMemory(text: string, sourceLang: string, targetL
   }
 }
 
-async function translateBatchMyMemory(texts: string[], sourceLang: string, targetLang: string): Promise<string[]> {
+async function translateBatchMyMemory(
+  texts: string[],
+  sourceLang: string,
+  targetLang: string,
+  signal: AbortSignal
+): Promise<string[]> {
   const results: string[] = [];
   for (const text of texts) {
     if (text.length <= MAX_FALLBACK_CHUNK_CHARS) {
-      results.push(await translateSingleMyMemory(text, sourceLang, targetLang));
+      results.push(await translateSingleMyMemory(text, sourceLang, targetLang, signal));
     } else {
       const parts: string[] = [];
       for (let i = 0; i < text.length; i += MAX_FALLBACK_CHUNK_CHARS) {
-        parts.push(await translateSingleMyMemory(text.slice(i, i + MAX_FALLBACK_CHUNK_CHARS), sourceLang, targetLang));
+        parts.push(
+          await translateSingleMyMemory(text.slice(i, i + MAX_FALLBACK_CHUNK_CHARS), sourceLang, targetLang, signal)
+        );
       }
       results.push(parts.join(''));
     }
@@ -211,62 +220,77 @@ async function translateBatchMyMemory(texts: string[], sourceLang: string, targe
 export async function translateTextBatch(
   texts: string[],
   sourceLang: string,
-  targetLang: string
+  targetLang: string,
+  signal: AbortSignal
 ): Promise<string[]> {
   if (texts.length === 0) return [];
 
   // 1. Chrome / Edge built-in local AI Translator API (if available)
-  const aiResult = await translateWithChromeAI(texts, sourceLang, targetLang);
+  const aiResult = await translateWithChromeAI(texts, sourceLang, targetLang, signal);
   if (aiResult && aiResult.length === texts.length) {
     return aiResult;
   }
 
+  signal.throwIfAborted();
   // 2. Microsoft Edge Translator API v3
   try {
-    return await translateBatchMicrosoft(texts, targetLang);
+    return await translateBatchMicrosoft(texts, targetLang, signal);
   } catch {
+    signal.throwIfAborted();
     // 3. Fallback to MyMemory (CORS-enabled, works in mainland China)
-    return await translateBatchMyMemory(texts, sourceLang, targetLang);
+    return await translateBatchMyMemory(texts, sourceLang, targetLang, signal);
   }
 }
 
-export async function translateRootsWithCache(
-  roots: Element[],
-  cacheKey: string,
+export async function translateCached(
+  originals: string[],
+  scope: string,
   sourceLang: string,
-  targetLang: string
-): Promise<{ nodes: Text[]; originals: string[]; translated: string[] }> {
-  const nodes = collectTranslatableTextNodes(roots);
-  const originals = nodes.map((n) => n.nodeValue || '');
-  if (nodes.length === 0) return { nodes, originals, translated: [] };
-
-  let translated: string[] | null = null;
+  targetLang: string,
+  preview?: (values: string[]) => void
+) {
+  const signal = navigation.signal;
+  const bytes = new TextEncoder().encode(JSON.stringify(originals));
+  const digest = await crypto.subtle?.digest('SHA-256', bytes);
+  const key =
+    digest && ['aw:v2', scope, sourceLang, targetLang, Array.from(new Uint8Array(digest)).join('.')].join(':');
+  signal.throwIfAborted();
   try {
-    const cached = sessionStorage.getItem(cacheKey);
-    if (cached) {
-      const parsed = JSON.parse(cached);
-      if (Array.isArray(parsed) && parsed.length === originals.length) {
-        translated = parsed;
-      }
+    if (key) {
+      const cached = JSON.parse(sessionStorage.getItem(key) || 'null');
+      if (Array.isArray(cached) && cached.length === originals.length && cached.every((t) => typeof t === 'string'))
+        return cached as string[];
     }
   } catch {
-    // ignore storage errors
+    /* Storage can be unavailable. */
   }
-
-  if (!translated) {
-    translated = await translateTextBatch(originals, sourceLang, targetLang);
-    try {
-      sessionStorage.setItem(cacheKey, JSON.stringify(translated));
-    } catch {
-      // ignore quota errors
-    }
+  const translated: string[] = [];
+  // Show the title, summary and first paragraphs before waiting for a long chapter.
+  if (preview && originals.length > 25) {
+    translated.push(...(await translateTextBatch(originals.slice(0, 25), sourceLang, targetLang, signal)));
+    signal.throwIfAborted();
+    preview(translated);
   }
+  translated.push(...(await translateTextBatch(originals.slice(translated.length), sourceLang, targetLang, signal)));
+  signal.throwIfAborted();
+  try {
+    if (key) sessionStorage.setItem(key, JSON.stringify(translated));
+  } catch {
+    /* quota */
+  }
+  return translated;
+}
 
-  nodes.forEach((node, idx) => {
-    if (translated && translated[idx] !== undefined) {
-      node.nodeValue = translated[idx];
-    }
+export async function translateRootsWithCache(roots: Element[], scope: string, sourceLang: string, targetLang: string) {
+  const nodes = collectTranslatableTextNodes(roots);
+  if (!nodes.length) return;
+  const values = await translateCached(
+    nodes.map((node) => node.data),
+    scope,
+    sourceLang,
+    targetLang
+  );
+  nodes.forEach((node, i) => {
+    node.data = values[i];
   });
-
-  return { nodes, originals, translated };
 }

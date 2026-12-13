@@ -49,16 +49,20 @@ await writeFile(path.join(outDir, 'icon.svg'), iconSvg, 'utf8');
 
 const iconPng = await sharp(Buffer.from(iconSvg), { density: 384 }).png().toBuffer();
 for (const size of iconSizes) {
-  await sharp(iconPng).resize(size, size, { fit: 'contain' }).png({ compressionLevel: 9 }).toFile(
-    path.join(outDir, `icon-${size}.png`)
-  );
+  await sharp(iconPng)
+    .resize(size, size, { fit: 'contain' })
+    .png({ compressionLevel: 9 })
+    .toFile(path.join(outDir, `icon-${size}.png`));
 }
 
 const monoPng = await sharp(Buffer.from(monoIconSvg), { density: 384 }).png().toBuffer();
 for (const size of monoSizes) {
-  await sharp(monoPng).resize(size, size, { fit: 'contain' }).png({ compressionLevel: 9 }).toFile(
-    path.join(outDir, `ic-stat-update-${size}.png`)
-  );
+  await sharp(monoPng)
+    .resize(size, size, { fit: 'contain' })
+    .png({ compressionLevel: 9 })
+    .toFile(path.join(outDir, `ic-stat-update-${size}.png`));
 }
 
-console.log(`[branding] wrote ${iconSizes.length} icon PNGs + ${monoSizes.length} monochrome PNGs to ${path.relative(root, outDir)}`);
+console.log(
+  `[branding] wrote ${iconSizes.length} icon PNGs + ${monoSizes.length} monochrome PNGs to ${path.relative(root, outDir)}`
+);

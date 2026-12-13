@@ -1,0 +1,79 @@
+---
+import type { Post } from '~/types';
+import { getLocaleFromUrl } from '~/i18n/utils';
+interface Props {
+  chapter: NonNullable<Post['chapter']>;
+}
+const { chapter } = Astro.props;
+const contents = {
+  'zh-CN': '目录',
+  'zh-TW': '目錄',
+  en: 'Contents',
+  ja: '目次',
+  fr: 'Sommaire',
+  de: 'Inhalt',
+  ru: 'Содержание',
+}[getLocaleFromUrl(Astro.url)];
+---
+
+{
+  chapter.isIndex ? (
+    <span hidden data-chapter-links={JSON.stringify(chapter.redirects)} />
+  ) : (
+    <a href="../" data-pagefind-ignore>
+      ↑ {contents}
+    </a>
+  )
+}
+<Fragment set:html={chapter.html} />
+<nav class="mt-10 flex flex-wrap justify-between gap-4 border-t pt-5" data-pagefind-ignore>
+  {
+    chapter.previous && (
+      <a rel="prev" href={chapter.previous.href}>
+        ← {chapter.previous.title}
+      </a>
+    )
+  }
+  {!chapter.isIndex && <a href="../">{contents}</a>}
+  {
+    chapter.next && (
+      <a rel="next" href={chapter.next.href}>
+        {chapter.next.title} →
+      </a>
+    )
+  }
+</nav>
+<script>
+  function redirectAnchor() {
+    if (!location.hash) return;
+    const links = document.querySelector<HTMLElement>('[data-chapter-links]')?.dataset.chapterLinks;
+    if (!links) return;
+    try {
+      const map = JSON.parse(links);
+      const id = decodeURIComponent(location.hash.slice(1));
+      if (Object.hasOwn(map, id)) location.replace(map[id] + location.search + location.hash);
+    } catch {
+      /* Ignore malformed fragments. */
+    }
+  }
+  async function renderChapter() {
+    redirectAnchor();
+    const nodes = document.querySelectorAll<HTMLElement>('[data-tex]');
+    if (!nodes.length) return;
+    const { default: katex } = await import('katex');
+    for (const node of nodes) {
+      if (!node.isConnected) return;
+      katex.render(node.textContent ?? '', node, { displayMode: node.dataset.tex === 'display', throwOnError: false });
+      delete node.dataset.tex;
+    }
+    if (location.hash) {
+      try {
+        document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+      } catch {
+        /* malformed fragment */
+      }
+    }
+  }
+  window.addEventListener('hashchange', redirectAnchor);
+  document.addEventListener('astro:page-load', renderChapter);
+</script>

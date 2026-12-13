@@ -1,4 +1,5 @@
 ---
+import { createHash } from 'node:crypto';
 import { Icon } from 'astro-icon/components';
 import Image from '~/components/common/Image.astro';
 import Headline from '~/components/ui/Headline.astro';
@@ -24,7 +25,12 @@ const {
   bg = await Astro.slots.render('bg'),
 } = Astro.props;
 
-const uid = id ?? `tabs-${Math.random().toString(36).slice(2, 8)}`;
+const uid =
+  id ??
+  `tabs-${createHash('sha256')
+    .update(JSON.stringify([title, items]))
+    .digest('hex')
+    .slice(0, 12)}`;
 const vertical = orientation === 'vertical';
 ---
 

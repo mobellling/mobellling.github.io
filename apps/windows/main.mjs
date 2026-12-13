@@ -5,17 +5,7 @@
  * 网站更新轮询与提醒、软件更新检查、关闭到托盘、--selftest、--test-notify。
  * 对应 specs：docs/apps/APP-SPEC.md 第 4–7 节。
  */
-import {
-  app,
-  BrowserWindow,
-  Menu,
-  Notification,
-  Tray,
-  dialog,
-  nativeImage,
-  screen,
-  shell,
-} from 'electron';
+import { app, BrowserWindow, Menu, Notification, Tray, dialog, nativeImage, screen, shell } from 'electron';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -258,10 +248,7 @@ function isRemoteUrl(url) {
 function isLocalUrl(url) {
   try {
     const parsed = new URL(url);
-    return (
-      parsed.protocol === 'http:' &&
-      (parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost')
-    );
+    return parsed.protocol === 'http:' && (parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost');
   } catch {
     return false;
   }
@@ -894,7 +881,7 @@ function createTray() {
             app.quit();
           },
         },
-      ]),
+      ])
     );
     tray.on('click', toggleMainWindow);
     tray.on('double-click', showMainWindow);
@@ -1186,8 +1173,7 @@ async function runSelftest() {
       const indexResponse = await fetch(server.url);
       const indexBody = await indexResponse.text();
       result.offlineStatus = indexResponse.status;
-      result.offlineSnapshotOk =
-        indexResponse.status === 200 && indexBody.includes('MobellSite');
+      result.offlineSnapshotOk = indexResponse.status === 200 && indexBody.includes('MobellSite');
       const hashResponse = await fetch(`${server.url}_hash`);
       const hashBody = await hashResponse.text();
       result.offlineHashStatus = hashResponse.status;

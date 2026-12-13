@@ -1,6 +1,7 @@
 ---
 import merge from 'lodash.merge';
 import type { ImageMetadata } from 'astro';
+import Chapter from '~/components/blog/Chapter.astro';
 import Layout from '~/layouts/PageLayout.astro';
 import SinglePost from '~/components/blog/SinglePost.astro';
 import ToBlogLink from '~/components/blog/ToBlogLink.astro';
@@ -88,7 +89,7 @@ const breadcrumbs = [
   <StructuredData slot="head" schema={articleSchema} />
   <Breadcrumbs bar hideCurrent items={breadcrumbs} />
   <SinglePost post={{ ...post, image: image }} url={url}>
-    {post.Content && <post.Content />}
+    {post.chapter ? <Chapter chapter={post.chapter} /> : post.Content && <post.Content />}
   </SinglePost>
   <ToBlogLink />
   <RelatedPosts post={post} />

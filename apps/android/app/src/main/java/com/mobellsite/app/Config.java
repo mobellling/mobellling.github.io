@@ -7,6 +7,7 @@ public final class Config {
     /** 站点根，末尾必须带 /。 */
     public static final String SITE_URL = "https://mobellling.github.io/";
     /** 站点版本清单（纯文本，每次部署变化）。 */
+    public static final String CONTENT_URL = SITE_URL + "_content-version";
     public static final String HASH_URL = SITE_URL + "_hash";
     /** 软件更新清单。 */
     public static final String LATEST_JSON_URL = SITE_URL + "app/latest.json";

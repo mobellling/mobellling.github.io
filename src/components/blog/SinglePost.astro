@@ -94,7 +94,8 @@ const coverSize =
             {' '}
             · <Icon name="tabler:eye" class="w-4 h-4 inline-block -mt-0.5 dark:text-gray-400" />
             <span class="inline-block" title={t('common.viewCountTitle')}>
-              <span data-view-count="page" class="inline-block min-w-[3ch] text-right tabular-nums font-medium">—</span>{' '}
+              <span data-view-count="page" class="inline-block min-w-[3ch] text-right tabular-nums font-medium">—</span
+              >{' '}
               {t('common.views')}
             </span>
           </>
@@ -115,7 +116,7 @@ const coverSize =
         {post.excerpt}
       </p>
 
-      <AutoTranslateBanner postSlug={post.slug} postTitle={post.title} />
+      <AutoTranslateBanner postSlug={post.permalink} postTitle={post.title} />
 
       {
         post.image ? (

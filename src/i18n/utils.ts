@@ -1,3 +1,4 @@
+import { hasLocaleVariants } from './routes';
 import { SITE } from 'astrowind:config';
 import { DEFAULT_LOCALE, LOCALE_META, SUPPORTED_LOCALES, isSupportedLocale, type Locale } from './config';
 import { translations, type TranslationKey } from './translations';
@@ -118,6 +119,7 @@ export function getAlternateLinks(currentPathname: string, siteUrl?: string) {
   const base = siteUrl || SITE?.site || 'https://mobellling.github.io';
   const unprefixed = stripLocalePrefix(currentPathname);
 
+  if (!hasLocaleVariants(unprefixed)) return [];
   return SUPPORTED_LOCALES.map((loc) => {
     const localized = getLocalizedPath(unprefixed, loc);
     return {

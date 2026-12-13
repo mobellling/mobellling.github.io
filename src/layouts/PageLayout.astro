@@ -65,7 +65,7 @@ const footerData = getFooterData(locale);
 
   function getTargetLangFromPath(pathname: string): string | null {
     const first = pathname.split('/').filter(Boolean)[0];
-    return first ? LOCALE_TO_TRANSLATE_CODE[first] ?? null : null;
+    return first ? (LOCALE_TO_TRANSLATE_CODE[first] ?? null) : null;
   }
 
   const runPageAutoTranslate = async () => {

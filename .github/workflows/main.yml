@@ -1,81 +1,66 @@
-# Sample workflow for building and deploying an Astro site to GitHub Pages
-
-name: Deploy Astro site to Pages
+name: Check and deploy Astro
 
 on:
+  pull_request:
+    branches: [master]
   push:
-    branches: ["master"]
-
+    branches: [master]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: "pages"
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
-
-env:
-  BUILD_PATH: "."
 
 jobs:
   build:
-    name: Build
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      # 安装 pnpm（版本由 package.json 的 packageManager 字段决定）
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
         with:
-          run_install: false
-
-      # 安装 Node.js（缓存 pnpm store）
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: "24"
-          cache: "pnpm"
+          node-version: 24
+          cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
-
-      # 配置 GitHub Pages
-      - name: Setup Pages
-        id: pages
-        uses: actions/configure-pages@v5
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/cache@v4
         with:
-          enablement: true
-
-      # 安装依赖
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-        working-directory: ${{ env.BUILD_PATH }}
-
-      # 构建 Astro
-      - name: Build with Astro
-        run: pnpm run build
-        working-directory: ${{ env.BUILD_PATH }}
-
-      # 上传构建产物
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+          path: node_modules/.cache/mobell-image-size.json
+          key: image-size-${{ hashFiles('src/data/**', 'src/utils/image-size.ts') }}
+          restore-keys: image-size-
+      - run: pnpm run check
+      - run: node --test apps/windows/tests/*.test.mjs
+      - run: pnpm run build
+      - run: node scripts/check-site.mjs
+      - name: Check repeat build
+        if: github.event_name == 'pull_request'
+        run: |
+          version=$(cat dist/_content-version)
+          pnpm run build
+          node scripts/check-site.mjs "$version"
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
         with:
-          path: ${{ env.BUILD_PATH }}/dist
+          path: dist
 
   deploy:
-    name: Deploy
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
-
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5

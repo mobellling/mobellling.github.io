@@ -18,6 +18,10 @@ public final class Http {
 
     /** 拉取 URL 原始字节；非 200 或异常返回 null。 */
     public static byte[] getBytes(String baseUrl, int timeoutMs) {
+        return getBytes(baseUrl,timeoutMs,null);
+    }
+
+    public static byte[] getBytes(String baseUrl, int timeoutMs, String fallbackOn404) {
         HttpURLConnection conn = null;
         try {
             String url = withCacheBuster(baseUrl);
@@ -31,6 +35,7 @@ public final class Http {
             conn.setRequestProperty("Pragma", "no-cache");
             conn.setRequestProperty("User-Agent", "MobellSite/" + Config.VERSION_NAME + " (Android)");
             int code = conn.getResponseCode();
+            if (code == 404 && fallbackOn404 != null) return getBytes(fallbackOn404,timeoutMs);
             if (code != HttpURLConnection.HTTP_OK) {
                 return null;
             }

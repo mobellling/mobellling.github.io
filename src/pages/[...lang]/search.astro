@@ -17,7 +17,14 @@ const metadata = {
   description: t('search.subtitle'),
 };
 
-const isChinese = locale === 'zh-CN' || locale === 'zh-TW';
+const translations = {
+  placeholder: t('search.placeholder'),
+  clear_search: t('search.clear'),
+  load_more: t('search.more'),
+  search_label: t('search.title'),
+  zero_results: t('search.none'),
+  count_results: t('search.results'),
+};
 ---
 
 <Layout metadata={metadata}>
@@ -27,7 +34,7 @@ const isChinese = locale === 'zh-CN' || locale === 'zh-TW';
 
     <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
 
-    <div id="search" data-placeholder={t('search.placeholder')} data-zh={String(isChinese)}></div>
+    <div id="search" data-label={t('search.type')} data-translations={JSON.stringify(translations)}></div>
 
     <script is:inline src="/pagefind/pagefind-ui.js"></script>
     <script is:inline>
@@ -35,22 +42,11 @@ const isChinese = locale === 'zh-CN' || locale === 'zh-TW';
         const el = document.getElementById('search');
         if (!el || el.dataset.mounted === 'true') return;
         el.dataset.mounted = 'true';
-        const isZh = el.dataset.zh === 'true';
-        const placeholder = el.dataset.placeholder || 'Search...';
         new PagefindUI({
           element: '#search',
           showSubResults: true,
-          showFilters: isZh ? { type: '内容类型' } : { type: 'Type' },
-          translations: isZh
-            ? {
-                placeholder,
-                clear_search: '清除',
-                load_more: '加载更多结果',
-                search_label: '搜索此网站',
-                zero_results: '没有找到与 [SEARCH_TERM] 相关的结果',
-                count_results: '找到 [COUNT] 个相关结果',
-              }
-            : { placeholder },
+          showFilters: { type: el.dataset.label },
+          translations: JSON.parse(el.dataset.translations),
         });
       });
     </script>

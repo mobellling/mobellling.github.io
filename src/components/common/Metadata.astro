@@ -4,7 +4,9 @@ import { SEO } from 'astro-seo';
 
 import type { SEOProps } from 'astro-seo';
 
-import { SITE, METADATA, I18N } from 'astrowind:config';
+import { LOCALE_META } from '~/i18n/config';
+import { getLocaleFromUrl } from '~/i18n/utils';
+import { SITE, METADATA } from 'astrowind:config';
 import type { MetaData, MetaDataOpenGraph } from '~/types';
 import { getCanonical } from '~/utils/permalinks';
 
@@ -29,7 +31,7 @@ const mergedOg: MetaDataOpenGraph = merge(
     url: canonical,
     siteName: SITE?.name,
     images: [],
-    locale: I18N?.language || 'en',
+    locale: LOCALE_META[getLocaleFromUrl(Astro.url)].ogLocale,
     type: 'website',
   },
   METADATA?.openGraph,

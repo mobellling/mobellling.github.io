@@ -48,10 +48,7 @@ export const CONTENT_TYPES = {
 };
 
 export function contentTypeFor(filePath) {
-  return (
-    CONTENT_TYPES[path.extname(filePath).toLowerCase()] ??
-    'application/octet-stream'
-  );
+  return CONTENT_TYPES[path.extname(filePath).toLowerCase()] ?? 'application/octet-stream';
 }
 
 function sendPlain(response, statusCode, text, extraHeaders = {}) {

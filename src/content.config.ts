@@ -50,6 +50,7 @@ const metadataDefinition = () =>
 const postCollection = defineCollection({
   loader: glob({ pattern: ['*.md', '*.mdx'], base: 'src/data/post' }),
   schema: z.object({
+    chapters: z.boolean().optional(),
     publishDate: z.date().optional(),
     updateDate: z.date().optional(),
     draft: z.boolean().optional(),
@@ -59,6 +60,16 @@ const postCollection = defineCollection({
     image: z.string().optional(),
     /** Alternative text for the cover image. Leave empty for decorative stock photos. */
     imageAlt: z.string().optional(),
+    // Horizontal and vertical focal points for thumbnail frames.
+    imagePosition: z
+      .string()
+      .trim()
+      .regex(
+        /^(?:100|[0-9]{1,2}(?:\.\d+)?)% +(?:100|[0-9]{1,2}(?:\.\d+)?)%$/,
+        'Use two percentages from 0% to 100%, e.g. 50% 10%'
+      )
+      .optional(),
+    imageFit: z.enum(['cover', 'contain']).optional(),
 
     category: z.string().optional(),
     tags: z.array(z.string()).optional(),

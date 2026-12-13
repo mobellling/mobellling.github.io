@@ -1,5 +1,6 @@
 ---
 import { Icon } from 'astro-icon/components';
+import { hasLocaleVariants } from '~/i18n/routes';
 import Logo from '~/components/Logo.astro';
 import ToggleTheme from '~/components/common/ToggleTheme.astro';
 import ToggleMenu from '~/components/common/ToggleMenu.astro';
@@ -59,8 +60,20 @@ const isActive = (href?: string) => typeof href === 'string' && `/${trimSlash(hr
 // so the name must change whenever the header content does: otherwise a page
 // with its own menu (the demo homes, the landing pages) would keep showing the
 // header of the page the visitor came from. Hash the props that shape the markup.
+const multilingual = hasLocaleVariants(Astro.url.pathname);
 const persistKey = `header-${Array.from(
-  JSON.stringify({ locale, links, actions, isSticky, isDark, isFullWidth, showToggleTheme, showRssFeed, position })
+  JSON.stringify({
+    multilingual,
+    locale,
+    links,
+    actions,
+    isSticky,
+    isDark,
+    isFullWidth,
+    showToggleTheme,
+    showRssFeed,
+    position,
+  })
 )
   .reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, 7)
   .toString(36)}`;
@@ -183,7 +196,7 @@ const persistKey = `header-${Array.from(
                 <path d="M20.2 20.2l1.8 1.8"></path>
               </svg>
             </a>
-            <LanguageSwitcher />
+            {multilingual && <LanguageSwitcher />}
             {showToggleTheme && <ToggleTheme iconClass="w-10 h-10 lg:w-5 lg:h-5 lg:inline-block" />}
             {
               showRssFeed && (

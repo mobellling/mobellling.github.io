@@ -208,10 +208,7 @@ const { enabled = true, size = 40, ropeLength = 68, sprite = fishSprite.src } = 
         // the fish instead of whipping it over the pointer
         const drag = Math.max(-1.6, Math.min(1.6, pivotVX / DRAG_REF));
         const accel =
-          -(GRAVITY / ropeLength) * Math.sin(theta) -
-          SWING_DAMPING * omega -
-          DRAG * drag * Math.cos(theta) +
-          wind;
+          -(GRAVITY / ropeLength) * Math.sin(theta) - SWING_DAMPING * omega - DRAG * drag * Math.cos(theta) + wind;
 
         omega += accel * step;
         theta += omega * step;

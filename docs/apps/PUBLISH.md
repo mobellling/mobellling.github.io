@@ -7,7 +7,7 @@
 
 | 链路         | 触发方式                                   | 客户端行为                                   |
 | ------------ | ------------------------------------------ | -------------------------------------------- |
-| **网站更新** | 推 `master` → GitHub Actions 部署 Pages     | 轮询 `https://mobellling.github.io/_hash`，发现变化 60s 内弹通知 |
+| **网站更新** | 推 `master` → GitHub Actions 部署 Pages     | 轮询 `https://mobellling.github.io/_content-version`，发现变化 60s 内弹通知 |
 | **软件更新** | 上传新 zip/APK 到 GitHub Releases + 改 `latest.json` | 启动/每 6h 拉 `https://mobellling.github.io/app/latest.json`，版本更高则提示下载 |
 
 网站更新**不需要**重新打包客户端；客户端里的离线快照只在新版客户端发布时更新。
@@ -18,12 +18,12 @@
 git add -A && git commit -m "content: ..." && git push origin master
 ```
 
-- Actions 部署完成后 `dist/_hash` 变化，所有在线客户端会在一个轮询周期内（前台 60s）收到「网站已更新」。
-- 部署过程中 `_hash` 可能短暂 404/旧值：客户端失败不改变基线，无需处理。
+- Actions 部署完成后 `dist/_content-version` 变化，所有在线客户端会在一个轮询周期内（前台 60s）收到「网站已更新」。
+- 部署过程中 `_content-version` 可能短暂 404/旧值：客户端失败不改变基线，无需处理。
 - 验证线上产物：
 
 ```powershell
-curl.exe -s https://mobellling.github.io/_hash | Select-Object -First 5
+curl.exe -s https://mobellling.github.io/_content-version | Select-Object -First 5
 curl.exe -s https://mobellling.github.io/app/latest.json
 ```
 
@@ -101,14 +101,14 @@ Get-FileHash releases/android/MobellSite-1.0.1-android.apk -Algorithm SHA256
 
 ### 3.5 回滚
 
-- 网站回滚：`git revert` 内容提交并推送；客户端会检测到 `_hash` 变化并提示刷新（提示文案仍是「网站已更新」，属于预期）。
+- 网站回滚：`git revert` 内容提交并推送；客户端会检测到 `_content-version` 变化并提示刷新（提示文案仍是「网站已更新」，属于预期）。
 - 软件回滚：把 `latest.json` 的版本改回旧版本即可（客户端只提示更高版本，不会提示降级）。已安装的新版无法自动降级，需手动重新安装旧包。
 
 ## 4. 用户侧升级流程
 
 - **Windows**：下载新 zip → 解压覆盖旧目录（或解压到新目录后删除旧目录）→ 双击 `MobellSite.exe`。数据（窗口位置、基线状态）在 `%APPDATA%\MobellSite\`，覆盖安装不会丢失。
 - **Android**：下载新 APK → 点击安装覆盖旧版（签名相同才能覆盖升级）。首次安装需允许「未知来源」。
-- 签名密钥：`apps/android/keystore/mobellsite.keystore`（alias `mobellsite`，密码见 `apps/android/keystore/README.md`）。**务必备份**，丢失后无法覆盖升级。
+Android 签名沿用原密钥，配置见仓库内 apps/android/keystore/README.md。
 
 ## 5. 客户端本地状态
 
@@ -121,7 +121,7 @@ Get-FileHash releases/android/MobellSite-1.0.1-android.apk -Algorithm SHA256
 
 ## 6. 发版检查清单
 
-- [ ] `npm run build` 成功，`dist/_hash` 含本次内容
+- [ ] `npm run build` 成功，`dist/_content-version` 含本次内容
 - [ ] 客户端版本号三处一致（spec / package.json / AndroidManifest）
 - [ ] `--selftest` 通过（Windows）
 - [ ] `apksigner verify` 通过（Android），签名与上一版相同

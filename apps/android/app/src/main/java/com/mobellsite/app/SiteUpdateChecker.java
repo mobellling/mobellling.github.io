@@ -11,8 +11,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * 网站更新检查（APP-SPEC 5.1–5.5 节，Android 实现）：
- * - GET /_hash?_t=... Cache-Control: no-cache，15s 超时，失败静默
- * - fingerprint = SHA-256(body) 小写 hex
+ * - GET /_content-version，只有 404 时回退到旧站点 /_hash。
  * - 首次成功只建立基线不通知；之后变化才通知，siteLastNotified 去重
  * - 同一时刻最多 1 个请求在飞（实例级 AtomicBoolean 防重入，runCheck 静态锁防并发重复通知）
  */
@@ -132,18 +131,19 @@ public final class SiteUpdateChecker {
      */
     public static Result runCheck(Context context) {
         synchronized (CHECK_LOCK) {
-            byte[] body = Http.getBytes(Config.HASH_URL, Config.HTTP_TIMEOUT_MS);
+            byte[] body = Http.getBytes(Config.CONTENT_URL, Config.HTTP_TIMEOUT_MS, Config.HASH_URL);
             if (body == null || body.length == 0) {
                 return new Result(RESULT_FAILED, null);
             }
-            String fingerprint = Http.sha256Hex(body);
+            String value = new String(body, java.nio.charset.StandardCharsets.UTF_8).trim();
+            String fingerprint = value.matches("v1:[a-f0-9]{64}") ? value : (value.startsWith("/") ? Http.sha256Hex(body) : null);
             if (fingerprint == null || fingerprint.isEmpty()) {
                 return new Result(RESULT_FAILED, null);
             }
             State state = new State(context);
             long now = System.currentTimeMillis();
             String baseline = state.siteBaseline();
-            if (baseline == null || baseline.isEmpty()) {
+            if (baseline == null || baseline.isEmpty() || baseline.startsWith("v1:") != fingerprint.startsWith("v1:")) {
                 // 第一次成功：只建立基线，不通知
                 state.setSiteBaseline(fingerprint, now);
                 return new Result(RESULT_BASELINE, fingerprint);

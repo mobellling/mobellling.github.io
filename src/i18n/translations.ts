@@ -92,6 +92,12 @@ export const translations = {
     // Search
     'search.title': '搜索',
     'search.subtitle': '搜索全站博客文章与页面内容',
+    'translate.notice': '在线翻译可能将正文发送至 Microsoft 或 MyMemory。',
+    'search.type': '内容类型',
+    'search.clear': '清除',
+    'search.more': '加载更多结果',
+    'search.none': '没有找到与 [SEARCH_TERM] 相关的结果',
+    'search.results': '找到 [COUNT] 个相关结果',
     'search.placeholder': '输入关键词搜索…',
 
     // About Me
@@ -198,7 +204,8 @@ export const translations = {
     'translate.btnTranslate': 'Translate to {lang}',
     'translate.btnOriginal': 'Show Original',
     'translate.btnRetranslate': 'Retranslate',
-    'translate.error': 'Real-time translation failed (translation service may be unreachable). Please try again or use your browser translator.',
+    'translate.error':
+      'Real-time translation failed (translation service may be unreachable). Please try again or use your browser translator.',
 
     'moments.title': 'Moments',
     'moments.subtitle': 'Life fragments, snapshots, and quick thoughts.',
@@ -208,6 +215,12 @@ export const translations = {
 
     'search.title': 'Search',
     'search.subtitle': 'Search blog posts and pages across the site',
+    'translate.notice': 'Online translation may send article text to Microsoft or MyMemory.',
+    'search.type': 'Content type',
+    'search.clear': 'Clear',
+    'search.more': 'Load more results',
+    'search.none': 'No results for [SEARCH_TERM]',
+    'search.results': '[COUNT] results',
     'search.placeholder': 'Type keywords to search…',
 
     'about.title': 'About Me',
@@ -318,6 +331,12 @@ export const translations = {
 
     'search.title': '搜尋',
     'search.subtitle': '搜尋全站部落格文章與頁面內容',
+    'translate.notice': '線上翻譯可能將內文傳送至 Microsoft 或 MyMemory。',
+    'search.type': '內容類型',
+    'search.clear': '清除',
+    'search.more': '載入更多結果',
+    'search.none': '找不到與 [SEARCH_TERM] 相關的結果',
+    'search.results': '找到 [COUNT] 個結果',
     'search.placeholder': '輸入關鍵字搜尋…',
 
     'about.title': '關於我',
@@ -418,7 +437,8 @@ export const translations = {
     'translate.btnTranslate': '{lang} に翻訳',
     'translate.btnOriginal': '原文を表示',
     'translate.btnRetranslate': '再翻訳',
-    'translate.error': 'リアルタイム翻訳に失敗しました。しばらくしてから再試行するか、ブラウザの翻訳機能をご利用ください。',
+    'translate.error':
+      'リアルタイム翻訳に失敗しました。しばらくしてから再試行するか、ブラウザの翻訳機能をご利用ください。',
 
     'moments.title': 'つぶやき',
     'moments.subtitle': '日常の断片、スナップ写真、一言メモ。',
@@ -428,6 +448,12 @@ export const translations = {
 
     'search.title': '検索',
     'search.subtitle': 'サイト内のブログ記事やページを検索',
+    'translate.notice': 'オンライン翻訳では本文が Microsoft または MyMemory に送信される場合があります。',
+    'search.type': '種類',
+    'search.clear': 'クリア',
+    'search.more': 'さらに表示',
+    'search.none': '[SEARCH_TERM] の検索結果はありません',
+    'search.results': '[COUNT] 件の結果',
     'search.placeholder': 'キーワードを入力して検索…',
 
     'about.title': 'プロフィール',
@@ -528,7 +554,8 @@ export const translations = {
     'translate.btnTranslate': 'Traduire en {lang}',
     'translate.btnOriginal': 'Voir l’original',
     'translate.btnRetranslate': 'Retraduire',
-    'translate.error': 'La traduction en temps réel a échoué. Veuillez réessayer ou utiliser le traducteur du navigateur.',
+    'translate.error':
+      'La traduction en temps réel a échoué. Veuillez réessayer ou utiliser le traducteur du navigateur.',
 
     'moments.title': 'Moments',
     'moments.subtitle': 'Fragments de vie, instantanés et pensées du jour.',
@@ -538,6 +565,12 @@ export const translations = {
 
     'search.title': 'Recherche',
     'search.subtitle': 'Rechercher des articles et des pages sur tout le site',
+    'translate.notice': 'La traduction en ligne peut envoyer le texte à Microsoft ou MyMemory.',
+    'search.type': 'Type de contenu',
+    'search.clear': 'Effacer',
+    'search.more': 'Afficher plus',
+    'search.none': 'Aucun résultat pour [SEARCH_TERM]',
+    'search.results': '[COUNT] résultats',
     'search.placeholder': 'Saisissez un mot-clé…',
 
     'about.title': 'À propos de moi',
@@ -638,7 +671,8 @@ export const translations = {
     'translate.btnTranslate': 'Auf {lang} übersetzen',
     'translate.btnOriginal': 'Original anzeigen',
     'translate.btnRetranslate': 'Neu übersetzen',
-    'translate.error': 'Echtzeit-Übersetzung fehlgeschlagen. Bitte später erneut versuchen oder die Browser-Übersetzung nutzen.',
+    'translate.error':
+      'Echtzeit-Übersetzung fehlgeschlagen. Bitte später erneut versuchen oder die Browser-Übersetzung nutzen.',
 
     'moments.title': 'Momente',
     'moments.subtitle': 'Alltagsfragmente, Schnappschüsse und kurze Gedanken.',
@@ -648,6 +682,12 @@ export const translations = {
 
     'search.title': 'Suche',
     'search.subtitle': 'Blogbeiträge und Seiten durchsuchen',
+    'translate.notice': 'Online-Übersetzungen können Text an Microsoft oder MyMemory senden.',
+    'search.type': 'Inhaltstyp',
+    'search.clear': 'Löschen',
+    'search.more': 'Weitere Ergebnisse',
+    'search.none': 'Keine Treffer für [SEARCH_TERM]',
+    'search.results': '[COUNT] Treffer',
     'search.placeholder': 'Suchbegriff eingeben…',
 
     'about.title': 'Über mich',
@@ -758,6 +798,12 @@ export const translations = {
 
     'search.title': 'Поиск',
     'search.subtitle': 'Поиск по статьям блога и страницам сайта',
+    'translate.notice': 'Онлайн-перевод может отправлять текст в Microsoft или MyMemory.',
+    'search.type': 'Тип материала',
+    'search.clear': 'Очистить',
+    'search.more': 'Показать ещё',
+    'search.none': 'Нет результатов для [SEARCH_TERM]',
+    'search.results': 'Результатов: [COUNT]',
     'search.placeholder': 'Введите ключевые слова…',
 
     'about.title': 'Обо мне',

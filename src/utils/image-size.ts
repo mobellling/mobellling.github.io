@@ -30,13 +30,13 @@ export function imageSize(buffer: Buffer): ImageSize | undefined {
 
   if (buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP') {
     const chunk = buffer.toString('ascii', 12, 16);
-    if (chunk === 'VP8X') {
+    if (chunk === 'VP8X' && buffer.length >= 30) {
       return { width: readUInt24LE(buffer, 24) + 1, height: readUInt24LE(buffer, 27) + 1 };
     }
-    if (chunk === 'VP8 ') {
+    if (chunk === 'VP8 ' && buffer.length >= 30) {
       return { width: buffer.readUInt16LE(26) & 0x3fff, height: buffer.readUInt16LE(28) & 0x3fff };
     }
-    if (chunk === 'VP8L') {
+    if (chunk === 'VP8L' && buffer.length >= 25) {
       const b0 = buffer[21];
       const b1 = buffer[22];
       const b2 = buffer[23];
@@ -81,22 +81,57 @@ function saveCache() {
   }
 }
 
-/** Fetch (and cache) intrinsic dimensions for a remote image. */
-export async function fetchRemoteImageSize(src: string): Promise<ImageSize | undefined> {
-  if (cache[src]) return cache[src];
-  if (!/^https?:\/\//i.test(src)) return undefined;
+const pending = new Map<string, Promise<ImageSize | undefined>>();
+const waiting: Array<() => void> = [];
+let active = 0;
+let saveTimer: ReturnType<typeof setTimeout> | undefined;
+
+async function probe(src: string): Promise<ImageSize | undefined> {
+  if (active >= 5) await new Promise<void>((resolve) => waiting.push(resolve));
+  else active++;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
   try {
-    const response = await fetch(src, { headers: { 'user-agent': 'mobell-build' } });
-    if (!response.ok) return undefined;
-    const buffer = Buffer.from(await response.arrayBuffer());
-    const size = imageSize(buffer);
-    if (size && size.width > 0 && size.height > 0) {
-      cache[src] = size;
-      saveCache();
-      return size;
+    const response = await fetch(src, {
+      signal: controller.signal,
+      headers: { 'user-agent': 'mobell-build', Range: 'bytes=0-65535' },
+    });
+    if (!response.ok || !response.body) return;
+    // Also bound the download when a server ignores Range.
+    const reader = response.body.getReader();
+    const header = Buffer.alloc(65536);
+    let offset = 0;
+    while (offset < header.length) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const bytes = value.subarray(0, header.length - offset);
+      header.set(bytes, offset);
+      offset += bytes.length;
+      const size = imageSize(header.subarray(0, offset));
+      if (size && size.width && size.height) {
+        cache[src] = size;
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(saveCache, 50);
+        return size;
+      }
     }
   } catch {
+    // Missing dimensions should not block a build.
     return undefined;
+  } finally {
+    clearTimeout(timer);
+    controller.abort();
+    pending.delete(src);
+    const next = waiting.shift();
+    if (next) next();
+    else active--;
   }
-  return undefined;
+}
+
+export async function fetchRemoteImageSize(src: string): Promise<ImageSize | undefined> {
+  if (!/^https?:\/\//i.test(src)) return;
+  if (cache[src]) return cache[src];
+  const request = pending.get(src) ?? probe(src);
+  pending.set(src, request);
+  return request;
 }

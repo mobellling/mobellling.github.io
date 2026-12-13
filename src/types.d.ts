@@ -2,7 +2,10 @@ import type { AstroComponentFactory } from 'astro/runtime/server/index.js';
 import type { ImageMetadata } from 'astro';
 import type { HTMLAttributes } from 'astro/types';
 
+type Section = ReturnType<typeof import('./utils/chapters').splitChapters>[number];
 export interface Post {
+  sections?: Section[];
+  chapter?: Omit<Section, 'title' | 'path'> & { isIndex: boolean };
   /** Unique ID identifying the post. */
   id: string;
   /** URL-friendly slug derived from the post name. */
@@ -19,6 +22,8 @@ export interface Post {
   image?: ImageMetadata | string;
   /** Alternative text for the cover image. */
   imageAlt?: string;
+  imagePosition?: string;
+  imageFit?: 'cover' | 'contain';
 
   category?: Taxonomy;
   tags?: Taxonomy[];

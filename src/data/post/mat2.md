@@ -4,7 +4,9 @@ author: Mobell
 title: 2026级高等数学(上)期中考试试题讲解 Ⅱ
 excerpt: 第二部分我们来到了大题部分，我个人感觉大题是要比选择稍难一些，但是也没有到很难的地步。
 image: https://pub.mini-tools.uk/permanent/81ddf9d3-7d8f-4541-86b5-343e375c83d8.webp
-imageAlt: ss
+imagePosition: '50% 9%'
+imageFit: cover
+imageAlt: 蓝白色插画中的银发女孩伸出双手
 category: Host
 tags:
   - 数学

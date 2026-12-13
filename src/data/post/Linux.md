@@ -4,7 +4,9 @@ author: Mobell
 title: 移动的“桌面”——如何在安卓设备中实现Linux
 excerpt: 随着移动办公和学习的需求日渐显露，在便携设备中使用桌面操作系统的需求也不可忽视。安卓系统的内核基于Linux，天然适用于Linux系统的搭建，而Linux作为强力的桌面级系统，若能运行在移动设备上，能大大提高我们的生产效率。本篇文章，就是在安卓设备没有root的情况下，搭建Linux系统的教程。
 image: https://mobellling.github.io/-image-/Linux.webp
-imageAlt: Animi girl
+imagePosition: '50% 23%'
+imageFit: cover
+imageAlt: 两位戴帽子的女孩围着冒热气的锅
 category: Host
 tags:
   - linux

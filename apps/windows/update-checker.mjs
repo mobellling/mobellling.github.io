@@ -50,11 +50,7 @@ export function compareVersions(a, b) {
 
 /** 带超时的 GET（默认 15s）。返回原始 Response，便于取 arrayBuffer / text。 */
 export async function fetchWithTimeout(url, options = {}) {
-  const {
-    timeoutMs = REQUEST_TIMEOUT_MS,
-    fetchImpl = globalThis.fetch,
-    headers = {},
-  } = options;
+  const { timeoutMs = REQUEST_TIMEOUT_MS, fetchImpl = globalThis.fetch, headers = {} } = options;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -74,12 +70,22 @@ export async function fetchWithTimeout(url, options = {}) {
   }
 }
 
-/**
- * 取站点版本清单 `_hash`，返回 {
- *   ok, status, fingerprint, bytes, error?
- * }
- * 成功条件：HTTP 200 且 body 为非空文本；fingerprint = SHA-256(原始字节)。
- */
+/** 优先取稳定内容版本。只有旧站点返回 404 时才读取完整清单。 */
+export async function fetchSiteVersion(options = {}) {
+  try {
+    const url = new URL('/_content-version', SITE_HASH_URL);
+    url.searchParams.set('_t', String(Date.now()));
+    const response = await fetchWithTimeout(url.href, options);
+    if (response.status === 404) return fetchSiteHash(options);
+    const fingerprint = (await response.text()).trim();
+    if (response.status === 200 && /^v1:[a-f0-9]{64}$/.test(fingerprint)) {
+      return { ok: true, status: 200, fingerprint };
+    }
+    return { ok: false, status: response.status, error: 'Invalid content version' };
+  } catch (error) {
+    return { ok: false, status: 0, error: String(error) };
+  }
+}
 export async function fetchSiteHash(options = {}) {
   const url = `${SITE_HASH_URL}?_t=${Date.now()}`;
   try {
@@ -177,7 +183,7 @@ export class UpdateChecker {
     }
     this.siteCheckInFlight = true;
     try {
-      const result = await fetchSiteHash({
+      const result = await fetchSiteVersion({
         fetchImpl: this.fetchImpl,
         timeoutMs: this.timeoutMs,
       });
@@ -185,14 +191,12 @@ export class UpdateChecker {
       const state = this.state;
 
       if (!result.ok) {
-        this.logger.log?.(
-          `[site-check] 检查失败：http=${result.status} ${result.error ?? ''}`.trim(),
-        );
+        this.logger.log?.(`[site-check] 检查失败：http=${result.status} ${result.error ?? ''}`.trim());
         return { status: 'error', httpStatus: result.status, error: result.error };
       }
 
       // 第一次成功拿到 fingerprint：只建立基线，不通知（第 5.3 节）
-      if (!state.siteBaseline) {
+      if (!state.siteBaseline || state.siteBaseline.startsWith('v1:') !== result.fingerprint.startsWith('v1:')) {
         state.siteBaseline = result.fingerprint;
         state.siteBaselineAt = nowIso;
         state.siteLastCheckAt = nowIso;
@@ -219,15 +223,12 @@ export class UpdateChecker {
       state.siteBaseline = result.fingerprint;
       state.siteBaselineAt = nowIso;
       state.siteLastCheckAt = nowIso;
-      const shouldNotify =
-        this.notificationsEnabled() && state.siteLastNotified !== result.fingerprint;
+      const shouldNotify = this.notificationsEnabled() && state.siteLastNotified !== result.fingerprint;
       if (shouldNotify) {
         state.siteLastNotified = result.fingerprint;
       }
       this.persistState();
-      this.logger.log?.(
-        `[site-check] 检测到网站更新 ${result.fingerprint.slice(0, 12)}… notify=${shouldNotify}`,
-      );
+      this.logger.log?.(`[site-check] 检测到网站更新 ${result.fingerprint.slice(0, 12)}… notify=${shouldNotify}`);
       this.onSiteUpdated({
         fingerprint: result.fingerprint,
         notified: shouldNotify,

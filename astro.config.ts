@@ -10,18 +10,21 @@ import tailwindcss from '@tailwindcss/vite';
 import mdx from '@astrojs/mdx';
 import partytown from '@astrojs/partytown';
 import icon from 'astro-icon';
-import compress from 'astro-compress';
 import type { AstroIntegration } from 'astro';
 
 import astrowind from './vendor/integration';
 
-import { readingTimeRemarkPlugin, responsiveTablesRehypePlugin } from './src/utils/frontmatter';
+import { markEquations, readingTimeRemarkPlugin, responsiveTablesRehypePlugin } from './src/utils/frontmatter';
 import rehypeImageSize from './src/utils/rehype-image-size';
 
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// Astro and Vite already compress generated HTML and bundles. The optional
+// second pass reparses large math articles once per locale.
+const compress = process.env.ASTRO_COMPRESS === '1' ? (await import('astro-compress')).default : undefined;
 
 const hasExternalScripts = false;
 const whenExternalScripts = (items: (() => AstroIntegration) | (() => AstroIntegration)[] = []) =>
@@ -92,7 +95,7 @@ export default defineConfig({
       })
     ),
 
-    compress({
+    compress?.({
       // csso off on purpose: its parser doesn't understand the media range
       // syntax Tailwind v4 emits for breakpoints (`@media (width>=48rem)`) and
       // silently drops every one of those blocks — the site then renders as if
@@ -135,11 +138,9 @@ export default defineConfig({
   },
 
   markdown: {
-    remarkPlugins: [remarkMath],
-    rehypePlugins: [rehypeKatex, rehypeImageSize],
     processor: unified({
-      remarkPlugins: [readingTimeRemarkPlugin],
-      rehypePlugins: [responsiveTablesRehypePlugin],
+      remarkPlugins: [remarkMath, readingTimeRemarkPlugin],
+      rehypePlugins: [markEquations, rehypeKatex, rehypeImageSize, responsiveTablesRehypePlugin],
     }),
     shikiConfig: {
       // Code blocks follow the site theme; see the `.astro-code` rules in tailwind.css.
@@ -148,6 +149,7 @@ export default defineConfig({
   },
 
   vite: {
+    build: { assetsInlineLimit: 0 },
     plugins: [tailwindcss()],
     resolve: {
       alias: {

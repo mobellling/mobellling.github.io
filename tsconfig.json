@@ -8,5 +8,18 @@
     }
   },
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist/"]
+  "exclude": [
+    "dist",
+    "node_modules",
+    ".tmp",
+    "releases",
+    "apps/windows/site",
+    "apps/windows/out",
+    "apps/windows/dist-package",
+    "apps/android/.build",
+    "apps/android/.toolchain",
+    "apps/android/app/src/main/assets/www",
+    "apps/android/build",
+    "ios-app/build"
+  ]
 }

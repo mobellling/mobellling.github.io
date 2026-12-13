@@ -58,26 +58,12 @@ const currentPathname = Astro.url.pathname;
 </div>
 
 <script>
-  const SUPPORTED = ['zh-CN', 'en', 'zh-TW', 'ja', 'fr', 'de', 'ru'];
-  const DEFAULT_LOC = 'zh-CN';
-
-  const buildSwitchPath = (pathname: string, targetLocale: string) => {
-    const segments = pathname.split('/').filter(Boolean);
-    const rest =
-      segments.length > 0 && segments[0] !== DEFAULT_LOC && SUPPORTED.includes(segments[0])
-        ? segments.slice(1).join('/')
-        : segments.join('/');
-    const prefix = targetLocale === DEFAULT_LOC ? '' : `/${targetLocale}`;
-    if (!rest) return prefix ? `${prefix}/` : '/';
-    return `${prefix}/${rest}/`.replace(/\/+$/, '/');
-  };
-
   const setupLangSwitchers = () => {
-    const currentPath = window.location.pathname;
+    const links = document.querySelectorAll<HTMLLinkElement>('link[rel=alternate][hreflang]');
     document.querySelectorAll<HTMLElement>('[data-aw-lang-switcher]').forEach((root) => {
       root.querySelectorAll<HTMLAnchorElement>('[data-lang-option]').forEach((a) => {
-        const loc = a.dataset.langOption;
-        if (loc) a.href = buildSwitchPath(currentPath, loc);
+        const target = Array.from(links).find((link) => link.hreflang === a.hreflang);
+        if (target) a.href = new URL(target.href).pathname + location.search + location.hash;
       });
 
       if (root.dataset.bound === 'true') return;
@@ -92,7 +78,7 @@ const currentPathname = Astro.url.pathname;
         toggle.setAttribute('aria-expanded', 'false');
       };
 
-      toggle.addEventListener('click', (e) => {
+      toggle.onclick = (e) => {
         e.stopPropagation();
         const willOpen = menu.classList.contains('hidden');
         document.querySelectorAll<HTMLElement>('[data-lang-menu]').forEach((m) => m.classList.add('hidden'));
@@ -102,15 +88,33 @@ const currentPathname = Astro.url.pathname;
         } else {
           close();
         }
-      });
+      };
 
-      document.addEventListener('click', (e) => {
-        if (!root.contains(e.target as Node)) close();
-      });
+      const controller = new AbortController();
+      document.addEventListener(
+        'astro:before-swap',
+        () => {
+          close();
+          controller.abort();
+          delete root.dataset.bound;
+        },
+        { once: true }
+      );
+      document.addEventListener(
+        'click',
+        (e) => {
+          if (!root.contains(e.target as Node)) close();
+        },
+        { signal: controller.signal }
+      );
 
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') close();
-      });
+      document.addEventListener(
+        'keydown',
+        (e) => {
+          if (e.key === 'Escape') close();
+        },
+        { signal: controller.signal }
+      );
     });
   };
 

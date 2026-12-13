@@ -40,8 +40,11 @@ apps/android/.build/
 apps/android/build/
 releases/
 
-# keep the Android signing key: it is required for future APK updates
-!apps/android/keystore/mobellsite.keystore
+*.keystore
+*.jks
+*.p12
+*.dpapi
 
 # tmp
 .tmp
+*.log

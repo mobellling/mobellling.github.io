@@ -11,7 +11,7 @@
  * runs a service worker; native app update checkers still consume this file
  * to detect a new deployment.
  *
- * Run automatically by `npm run build` (postbuild), after `astro build` and
+ * Run automatically by `npm run build` (final step), after `astro build` and
  * `pagefind` have finished. You can also run it standalone:
  *
  *   node scripts/gen-hash.mjs
@@ -41,7 +41,7 @@ if (!Number.isInteger(hashLength) || hashLength < 8 || hashLength > 64) {
   process.exit(1);
 }
 
-const SKIP_FILES = new Set(['_hash', '.DS_Store', 'Thumbs.db']);
+const SKIP_FILES = new Set(['_hash', '_content-version', '.DS_Store', 'Thumbs.db']);
 
 try {
   const rootStat = await stat(root);
@@ -105,6 +105,15 @@ for (const file of absoluteFiles) {
 
 entries.sort((a, b) => (a.urlPath < b.urlPath ? -1 : a.urlPath > b.urlPath ? 1 : 0));
 
+// Generated search shards can change order even when all page bytes match.
+const content = createHash('sha256');
+for (const { urlPath, hash } of entries) {
+  if (!urlPath.startsWith('/pagefind/')) content.update(JSON.stringify([urlPath, hash]));
+}
+const versionFile = path.join(root, '_content-version');
+await writeFile(versionFile, 'v1:' + content.digest('hex') + '\n');
+entries.push({ urlPath: '/_content-version', hash: await hashFile(versionFile) });
+entries.sort((a, b) => (a.urlPath < b.urlPath ? -1 : a.urlPath > b.urlPath ? 1 : 0));
 const lines = entries.map(({ urlPath, hash }) => `${urlPath} ${hash}`);
 const output = `${lines.join('\n')}\n`;
 

@@ -1,9 +1,9 @@
-FROM node:lts AS base
+FROM node:24 AS base
 WORKDIR /app
 
 FROM base AS deps
 COPY package*.json ./
-RUN npm install
+RUN npm ci
 
 FROM base AS build
 COPY --from=deps /app/node_modules ./node_modules

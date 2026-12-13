@@ -4,7 +4,9 @@ author: Mobell
 title: RTX 5060？游戏党的福音，程序员的噩梦——Linux初尝试，被显卡折磨的一晚
 excerpt: 成功在物理机上装完 Linux，开心启动，结果屏幕一片黑。按 `Ctrl+Alt+F3` 切换tty，没反应。怎么办？对于一个Linux纯小白来说，这无疑是噩梦的，但是，咱都装Linux了，还怕折腾吗？这篇记录我和龙女大人怎么一路查到显卡驱动冲突，最后拔掉 HDMI 也能直接进桌面。
 image: /images/blog/152028867_p0_master1200.webp
-imageAlt: Animi girl
+imagePosition: '50% 5%'
+imageFit: cover
+imageAlt: 橙发猫耳女孩趴在桌边
 category: Host
 tags:
   - linux

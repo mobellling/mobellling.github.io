@@ -1,3 +1,4 @@
+import { splitChapters, expandChapters } from './chapters';
 import type { PaginateFunction } from 'astro';
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
@@ -52,6 +53,8 @@ const getNormalizedPost = async (post: CollectionEntry<'post'>): Promise<Post> =
     excerpt,
     image,
     imageAlt,
+    imagePosition,
+    imageFit,
     tags: rawTags = [],
     category: rawCategory,
     author,
@@ -86,7 +89,9 @@ const getNormalizedPost = async (post: CollectionEntry<'post'>): Promise<Post> =
     title: title,
     excerpt: excerpt,
     image: image,
-    imageAlt: imageAlt,
+    imageAlt,
+    imagePosition,
+    imageFit,
 
     category: category,
     tags: tags,
@@ -96,6 +101,7 @@ const getNormalizedPost = async (post: CollectionEntry<'post'>): Promise<Post> =
 
     metadata,
 
+    sections: data.chapters ? splitChapters(post.rendered?.html ?? '') : undefined,
     Content: Content,
     // or 'content' in case you consume from API
 
@@ -203,7 +209,7 @@ export const getStaticPathsBlogList = async ({
 /** */
 export const getStaticPathsBlogPost = async (includeLocales = false) => {
   if (!isBlogEnabled || !isBlogPostRouteEnabled) return [];
-  const posts = await fetchPosts();
+  const posts = (await fetchPosts()).flatMap((post) => expandChapters(post));
   if (!includeLocales) {
     return posts.flatMap((post) => ({
       params: {

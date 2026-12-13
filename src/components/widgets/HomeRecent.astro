@@ -1,6 +1,6 @@
 ---
 import WidgetWrapper from '~/components/ui/WidgetWrapper.astro';
-import Image from '~/components/common/Image.astro';
+import PostCover from '~/components/blog/PostCover.astro';
 
 import { findLatestPosts } from '~/utils/blog';
 import { findImage } from '~/utils/images';
@@ -50,7 +50,9 @@ const postDate = post ? formatLocalizedDate(post.publishDate, locale) : '';
     </button>
     <div id="recent-links" class="flex gap-5 text-sm font-medium" hidden>
       <a class="text-primary hover:underline" href={getLocalizedPath('/moments/', locale)}>{t('home.allMoments')}</a>
-      <a class="text-primary hover:underline" href={getLocalizedPath(getBlogPermalink(), locale)}>{t('home.allPosts')}</a>
+      <a class="text-primary hover:underline" href={getLocalizedPath(getBlogPermalink(), locale)}
+        >{t('home.allPosts')}</a
+      >
     </div>
   </div>
 
@@ -100,9 +102,7 @@ const postDate = post ? formatLocalizedDate(post.publishDate, locale) : '';
             ) : (
               <>
                 <p class="text-base font-medium text-default dark:text-slate-200">{t('home.momentEmptyTitle')}</p>
-                <p class="mt-1 text-sm leading-relaxed text-muted dark:text-slate-400">
-                  {t('home.momentEmptyDesc')}
-                </p>
+                <p class="mt-1 text-sm leading-relaxed text-muted dark:text-slate-400">{t('home.momentEmptyDesc')}</p>
               </>
             )
           }
@@ -119,20 +119,8 @@ const postDate = post ? formatLocalizedDate(post.publishDate, locale) : '';
       >
         <div class="relative aspect-[16/8] overflow-hidden bg-gray-100 dark:bg-slate-800">
           {
-            recentPostImage ? (
-              <Image
-                src={recentPostImage}
-                alt={post?.title || t('home.postBadge')}
-                class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
-                widths={[400, 900]}
-                width={900}
-                height={506}
-                sizes="(max-width: 768px) 100vw, 50vw"
-                format="webp"
-                loading="lazy"
-                fetchpriority="low"
-                decoding="async"
-              />
+            post && recentPostImage ? (
+              <PostCover post={post} src={recentPostImage} hover />
             ) : (
               <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-gray-50 via-white to-blue-50 dark:from-slate-800 dark:via-slate-900 dark:to-slate-800">
                 <span class="font-heading text-5xl text-primary/30">✎</span>
@@ -168,7 +156,8 @@ const postDate = post ? formatLocalizedDate(post.publishDate, locale) : '';
             )
           }
           <span class="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary">
-            {t('home.postAction')} <span aria-hidden="true">→</span>
+            {t('home.postAction')}
+            <span aria-hidden="true">→</span>
           </span>
         </div>
       </a>

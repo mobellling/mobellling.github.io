@@ -4,7 +4,9 @@ author: Mobell
 title: 四级翻译速成 · 26 组高频搭配
 excerpt: 四级翻译常用词组
 image: /images/yingyu.webp
-imageAlt: Animi girl
+imagePosition: '50% 51%'
+imageFit: cover
+imageAlt: 白翼女孩与远处的城市风景
 category: Host
 tags:
   - 英语

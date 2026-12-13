@@ -12,7 +12,7 @@
       6. d8 --min-api 24 生成 classes.dex
       7. 组装 APK（classes.dex + 全部 assets 兜底补齐）
       8. zipalign -f 4
-      9. apksigner 签名（keystore 不存在则用 keytool 生成，绝不覆盖已有）
+      9. apksigner 签名（必须使用已有密钥）
      10. 验证：apksigner verify / aapt2 dump badging / zip 内容清单 / SHA256
 
 .PARAMETER SkipDownload
@@ -20,9 +20,6 @@
 
 .PARAMETER SkipAssets
     复用已有的 assets/www（默认每次都从 dist/ 重新镜像复制）。
-
-.PARAMETER StorePass
-    keystore 密码（首次生成时写入；默认 mobellsite，已写进 keystore/README.md）。
 
 .PARAMETER KeyAlias
     keystore alias（默认 mobellsite）。
@@ -36,7 +33,6 @@
 param(
     [switch]$SkipDownload,
     [switch]$SkipAssets,
-    [string]$StorePass = 'mobellsite',
     [string]$KeyAlias = 'mobellsite'
 )
 
@@ -64,8 +60,9 @@ $script:DexDir = Join-Path $script:BuildDir 'dex'
 $script:LogDir = Join-Path $script:BuildDir 'logs'
 $script:TcDir = Join-Path $script:Root '.toolchain'
 $script:DlDir = Join-Path $script:TcDir 'downloads'
-$script:KsDir = Join-Path $script:Root 'keystore'
-$script:KsFile = Join-Path $script:KsDir 'mobellsite.keystore'
+$script:KsDir = Join-Path $HOME '.mobellsite\android'
+$script:KsFile = if ($env:MOBELLSITE_KEYSTORE) { $env:MOBELLSITE_KEYSTORE } else { Join-Path $script:KsDir 'mobellsite.keystore' }
+if (!(Test-Path -LiteralPath $script:KsFile -PathType Leaf)) { throw 'Missing Android signing key. See apps/android/keystore/README.md' }
 $script:OutDir = Join-Path $script:RepoRoot 'releases\android'
 $script:ApkName = 'MobellSite-1.0.0-android.apk'
 $script:ApkOut = Join-Path $script:OutDir $script:ApkName
@@ -83,7 +80,6 @@ if (-not (Test-Path (Join-Path $script:JavaHome 'bin\javac.exe'))) {
 }
 $script:Javac = Join-Path $script:JavaHome 'bin\javac.exe'
 $script:Java = Join-Path $script:JavaHome 'bin\java.exe'
-$script:Keytool = Join-Path $script:JavaHome 'bin\keytool.exe'
 
 # ------------------------------------------------------------------ 工具函数
 
@@ -247,7 +243,7 @@ $env:JAVA_HOME = $script:JavaHome
 $env:PATH = (Join-Path $script:JavaHome 'bin') + ';' + $env:PATH
 
 foreach ($dir in @($script:BuildDir, $script:ObjDir, $script:GenDir, $script:ClassesDir,
-        $script:DexDir, $script:LogDir, $script:OutDir, $script:KsDir)) {
+        $script:DexDir, $script:LogDir, $script:OutDir)) {
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
 }
 
@@ -483,56 +479,20 @@ if ($alignResult.Code -ne 0) {
 
 # ------------------------------------------------------------------ 8. keystore + 签名
 
-Write-Step "Keystore"
-if (Test-Path $script:KsFile) {
-    Write-Info "using existing keystore: $script:KsFile (never overwritten)"
-} else {
-    $dname = 'CN=MobellSite, OU=Android, O=MobellSite, L=Unknown, ST=Unknown, C=CN'
-    $keytoolResult = Invoke-Native -Exe $script:Keytool -Arguments @('-genkeypair', '-keystore', $script:KsFile, '-storetype', 'PKCS12', '-alias', $KeyAlias, '-keyalg', 'RSA', '-keysize', '2048', '-validity', '36500', '-storepass', $StorePass, '-keypass', $StorePass, '-dname', $dname, '-noprompt')
-    foreach ($line in $keytoolResult.Lines) { if ($line.Trim().Length -gt 0) { Write-Host "    $line" } }
-    if ($keytoolResult.Code -ne 0) {
-        Stop-Build "keytool failed with exit code $($keytoolResult.Code)"
-    }
-    $readme = @"
-# Android 签名密钥（MobellSite）
-
-| 项 | 值 |
-| --- | --- |
-| keystore | ``mobellsite.keystore``（PKCS12） |
-| alias | ``$KeyAlias`` |
-| store password | ``$StorePass`` |
-| key password | ``$StorePass`` |
-| 算法 | RSA 2048 |
-| 有效期 | 36500 天 |
-
-## 用途
-
-仅供本仓库 ``releases/android/`` 下的 APK 签名使用。首次构建时由 ``apps/android/build.ps1`` 自动生成。
-
-## 注意
-
-- **已存在的 keystore 绝不被覆盖**；构建脚本只在文件缺失时生成。
-- 请妥善备份：丢失该文件将无法对已发布版本做增量更新（只能换包名重装）。
-- 该密码为开发/内部分发用途，不涉及任何线上服务凭据。
-
-生成命令（脚本内自动执行）：
-
-```powershell
-keytool -genkeypair -keystore apps/android/keystore/mobellsite.keystore -storetype PKCS12 ``
-  -alias $KeyAlias -keyalg RSA -keysize 2048 -validity 36500 ``
-  -storepass $StorePass -keypass $StorePass ``
-  -dname "CN=MobellSite, OU=Android, O=MobellSite, L=Unknown, ST=Unknown, C=CN" -noprompt
-```
-"@
-    Write-TextFile -Path (Join-Path $script:KsDir 'README.md') -Text $readme
-    Write-Info "generated keystore: $script:KsFile"
-}
-
 Write-Step "apksigner sign"
 if (Test-Path $script:ApkOut) { Remove-Item $script:ApkOut -Force }
 $idsig = "$($script:ApkOut).idsig"
 if (Test-Path $idsig) { Remove-Item $idsig -Force }
-$signResult = Invoke-Native -Exe $apksigner -Arguments @('sign', '--ks', $script:KsFile, '--ks-key-alias', $KeyAlias, '--ks-pass', "pass:$StorePass", '--key-pass', "pass:$StorePass", '--v1-signing-enabled', 'true', '--v2-signing-enabled', 'true', '--v3-signing-enabled', 'true', '--v4-signing-enabled', 'false', '--out', $script:ApkOut, $alignedApk)
+$previousPass = $env:MOBELLSITE_STORE_PASS
+try {
+    if (!$previousPass) {
+        $protected = Get-Content -LiteralPath (Join-Path $script:KsDir 'storepass.dpapi') | ConvertTo-SecureString
+        $env:MOBELLSITE_STORE_PASS = [System.Net.NetworkCredential]::new('', $protected).Password
+    }
+    $signResult = Invoke-Native -Exe $apksigner -Arguments @('sign', '--ks', $script:KsFile, '--ks-key-alias', $KeyAlias, '--ks-pass', 'env:MOBELLSITE_STORE_PASS', '--key-pass', 'env:MOBELLSITE_STORE_PASS', '--v1-signing-enabled', 'true', '--v2-signing-enabled', 'true', '--v3-signing-enabled', 'true', '--v4-signing-enabled', 'false', '--out', $script:ApkOut, $alignedApk)
+} finally {
+    $env:MOBELLSITE_STORE_PASS = $previousPass
+}
 foreach ($line in $signResult.Lines) { if ($line.Trim().Length -gt 0) { Write-Host "    $line" } }
 if ($signResult.Code -ne 0) {
     Stop-Build "apksigner sign failed with exit code $($signResult.Code)"

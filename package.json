@@ -10,8 +10,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build && pagefind --source dist",
-    "postbuild": "node scripts/gen-hash.mjs",
+    "build": "node scripts/build-site.mjs && pagefind --site dist && node scripts/gen-hash.mjs",
     "hash": "node scripts/gen-hash.mjs",
     "preview": "astro preview",
     "serve:dist": "node scripts/serve-dist.mjs",
@@ -19,10 +18,10 @@
     "check": "npm run check:astro && npm run check:eslint && npm run check:prettier",
     "check:astro": "astro check",
     "check:eslint": "eslint .",
-    "check:prettier": "prettier --check .",
+    "check:prettier": "prettier --check \"**/*.{js,mjs,ts,astro}\"",
     "fix": "npm run fix:eslint && npm run fix:prettier",
     "fix:eslint": "eslint --fix .",
-    "fix:prettier": "prettier -w ."
+    "fix:prettier": "prettier -w \"**/*.{js,mjs,ts,astro}\""
   },
   "dependencies": {
     "@astro-community/astro-embed-twitter": "^0.5.11",

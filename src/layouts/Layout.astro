@@ -40,12 +40,8 @@ const alternateLinks = getAlternateLinks(Astro.url.pathname);
 <html lang={htmlLang} dir={textDirection} class="2xl:text-[20px]">
   <head>
     <CommonMeta />
-    {
-      alternateLinks.map(({ hreflang, href }) => (
-        <link rel="alternate" hreflang={hreflang} href={href} />
-      ))
-    }
-    <link rel="alternate" hreflang="x-default" href={alternateLinks[0]?.href} />
+    {alternateLinks.map(({ hreflang, href }) => <link rel="alternate" hreflang={hreflang} href={href} />)}
+    {alternateLinks.length > 0 && <link rel="alternate" hreflang="x-default" href={alternateLinks[0].href} />}
     <Favicons />
     <Font cssVariable="--font-inter" preload />
     <CustomStyles />
@@ -71,41 +67,5 @@ const alternateLinks = getAlternateLinks(Astro.url.pathname);
     <PageViewCounter />
     {/* 鼠标挂件（大肥鱼）已暂时关闭：恢复时把下面这行和顶部的 import 一起取消注释 */}
     {/* <CursorFish enabled={true} /> */}
-
-    <script>
-      import { prefetch } from 'astro:prefetch';
-
-      const prefetchOtherPages = () => {
-        const currentPath = window.location.pathname;
-        const urls = new Set(
-          [...document.querySelectorAll<HTMLAnchorElement>('a[href]')]
-            .map((link) => link.href)
-            .filter((url) => {
-              try {
-                const target = new URL(url);
-                return target.origin === window.location.origin && target.pathname !== currentPath;
-              } catch {
-                return false;
-              }
-            })
-        );
-
-        for (const url of urls) prefetch(url, { eagerness: 'conservative' });
-      };
-
-      const schedulePrefetch = () => {
-        if ('requestIdleCallback' in window) {
-          window.requestIdleCallback(() => setTimeout(prefetchOtherPages, 800), { timeout: 2500 });
-        } else {
-          setTimeout(prefetchOtherPages, 1200);
-        }
-      };
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', schedulePrefetch, { once: true });
-      } else {
-        schedulePrefetch();
-      }
-    </script>
   </body>
 </html>
