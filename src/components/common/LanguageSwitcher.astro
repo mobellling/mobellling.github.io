@@ -9,22 +9,22 @@ const t = useTranslations(locale);
 const currentPathname = Astro.url.pathname;
 ---
 
-<div class="relative inline-block text-left" data-aw-lang-switcher>
+<div class="relative inline-flex text-left" data-aw-lang-switcher>
   <button
     type="button"
-    class="text-muted dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm px-2.5 py-2 inline-flex items-center gap-1.5 transition-colors"
+    class="text-muted dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm h-11 w-11 lg:w-auto lg:px-2.5 inline-flex items-center justify-center gap-1.5 transition-colors"
     aria-label={t('nav.langSwitch')}
     aria-expanded="false"
     aria-haspopup="true"
     data-lang-toggle
   >
-    <Icon name="tabler:world" class="w-5 h-5" />
-    <span class="hidden sm:inline text-xs font-semibold tracking-wide">{currentMeta.shortLabel}</span>
-    <Icon name="tabler:chevron-down" class="w-3.5 h-3.5 opacity-70" />
+    <Icon name="tabler:world" class="size-6 lg:size-5" />
+    <span class="hidden lg:inline text-xs font-semibold tracking-wide">{currentMeta.shortLabel}</span>
+    <Icon name="tabler:chevron-down" class="hidden lg:block size-3.5 opacity-70" />
   </button>
 
   <div
-    class="hidden absolute right-0 mt-2 w-40 origin-top-right rounded-xl bg-white dark:bg-slate-900 shadow-lg ring-1 ring-black/5 dark:ring-white/10 py-1.5 z-50 backdrop-blur-md"
+    class="hidden absolute right-0 top-full mt-2 w-40 max-h-[calc(100dvh-5rem)] overflow-y-auto origin-top-right rounded-xl bg-white dark:bg-slate-900 shadow-lg ring-1 ring-black/5 dark:ring-white/10 py-1.5 z-50 backdrop-blur-md"
     role="menu"
     aria-orientation="vertical"
     data-lang-menu

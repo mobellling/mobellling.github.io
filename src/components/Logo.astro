@@ -1,10 +1,16 @@
 ---
 import { SITE } from 'astrowind:config';
+interface Props {
+  href?: string;
+}
+const { href = '/' } = Astro.props;
 ---
 
-<a class="flex items-center gap-2 mr-auto" href="/">
-  <img src="/images/logo.svg" class="h-8 w-8" />
-  <span class="self-center text-2xl md:text-xl font-bold text-gray-900 whitespace-nowrap dark:text-white">
+<a class="flex items-center gap-2 mr-auto" href={href}>
+  <img src="/images/logo.svg" alt="" class="size-7 sm:size-8" />
+  <span
+    class="self-center text-xl min-[360px]:text-2xl md:text-xl font-bold text-gray-900 whitespace-nowrap dark:text-white"
+  >
     {SITE?.name}
   </span>
 </a>

@@ -48,6 +48,9 @@ const {
 
 const locale = getLocaleFromUrl(Astro.url);
 const t = useTranslations(locale);
+const searchPath = getLocalizedPath('/search/', locale);
+const iconButton =
+  'inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-700 focus-visible:ring-2 focus-visible:ring-primary';
 const currentPath = `/${trimSlash(new URL(Astro.url).pathname)}`;
 
 // Compare paths without trailing slashes so the active link is detected
@@ -91,7 +94,7 @@ const persistKey = `header-${Array.from(
     <div class="absolute inset-0"></div>
     <div
       class:list={[
-        'relative text-default py-3 px-3 lg:px-6 mx-auto w-full',
+        'relative flex items-center justify-between text-default py-3 px-3 lg:px-6 mx-auto w-full',
         {
           'lg:flex lg:justify-between': position !== 'center',
         },
@@ -104,12 +107,7 @@ const persistKey = `header-${Array.from(
       ]}
     >
       <div class:list={[{ 'mr-auto rtl:mr-0 rtl:ml-auto': position === 'right' }, 'flex justify-between']}>
-        <a class="flex items-center" href={getLocalizedPath('/', locale)}>
-          <Logo />
-        </a>
-        <div class="flex items-center lg:hidden">
-          <ToggleMenu />
-        </div>
+        <Logo href={getLocalizedPath('/', locale)} />
       </div>
       <nav
         class="items-center w-full lg:w-auto hidden lg:flex lg:mx-5 text-default overflow-y-auto overflow-x-hidden lg:overflow-visible lg:justify-self-center"
@@ -120,7 +118,7 @@ const persistKey = `header-${Array.from(
         >
           {
             links.map(({ text, href, links }) => (
-              <li class={links?.length ? 'dropdown' : ''}>
+              <li class:list={{ dropdown: links?.length, 'hidden lg:block': href === searchPath }}>
                 {links?.length ? (
                   <>
                     <button
@@ -167,60 +165,39 @@ const persistKey = `header-${Array.from(
       </nav>
       <div
         class:list={[
+          'flex shrink-0 items-center gap-0.5 lg:justify-self-end',
           { 'ml-auto rtl:ml-0 rtl:mr-auto': position === 'left' },
-          'hidden lg:self-center lg:flex items-center lg:mb-0 fixed w-full lg:w-auto lg:static justify-end left-0 rtl:left-auto rtl:right-0 bottom-0 p-3 lg:p-0 lg:justify-self-end',
         ]}
       >
-        <div class="items-center flex justify-between w-full lg:w-auto">
+        <a class={iconButton} aria-label={t('nav.search')} href={searchPath}>
+          <Icon name="tabler:search" class="size-6 lg:size-5" />
+        </a>
+        {multilingual && <LanguageSwitcher />}
+        <div class="flex lg:hidden">
+          <ToggleMenu class="flex flex-col size-11 rounded-lg justify-center items-center cursor-pointer group" />
+        </div>
+        <div data-menu-tools class="hidden fixed inset-x-0 bottom-0 p-3 lg:static lg:block lg:p-0">
           <div class="flex items-center gap-0.5">
-            <a
-              class="text-muted dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5 inline-flex items-center"
-              aria-label={t('nav.search')}
-              href={getLocalizedPath('/search/', locale)}
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="30"
-                height="30"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                class="icon icon-tabler icons-tabler-outline icon-tabler-input-search"
-              >
-                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                <path d="M20 11v-2a2 2 0 0 0 -2 -2h-12a2 2 0 0 0 -2 2v5a2 2 0 0 0 2 2h5"></path>
-                <path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path>
-                <path d="M20.2 20.2l1.8 1.8"></path>
-              </svg>
-            </a>
-            {multilingual && <LanguageSwitcher />}
-            {showToggleTheme && <ToggleTheme iconClass="w-10 h-10 lg:w-5 lg:h-5 lg:inline-block" />}
+            {showToggleTheme && <ToggleTheme class={iconButton} iconClass="size-6 lg:size-5" />}
             {
               showRssFeed && (
-                <a
-                  class="text-muted dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5 inline-flex items-center"
-                  aria-label="RSS Feed"
-                  href={getAsset('/rss.xml')}
-                >
-                  <Icon name="tabler:rss" class="w-5 h-5" />
+                <a class={iconButton} aria-label="RSS Feed" href={getAsset('/rss.xml')}>
+                  <Icon name="tabler:rss" class="size-6 lg:size-5" />
                 </a>
               )
             }
+            {
+              actions?.length ? (
+                <span class="ml-4 rtl:ml-0 rtl:mr-4">
+                  {actions.map((btnProps) => (
+                    <Button {...btnProps} class="ml-2 py-2.5 px-5.5 lg:px-6 font-semibold shadow-none text-sm w-auto" />
+                  ))}
+                </span>
+              ) : (
+                ''
+              )
+            }
           </div>
-          {
-            actions?.length ? (
-              <span class="ml-4 rtl:ml-0 rtl:mr-4">
-                {actions.map((btnProps) => (
-                  <Button {...btnProps} class="ml-2 py-2.5 px-5.5 lg:px-6 font-semibold shadow-none text-sm w-auto" />
-                ))}
-              </span>
-            ) : (
-              ''
-            )
-          }
         </div>
       </div>
     </div>
@@ -247,7 +224,7 @@ const persistKey = `header-${Array.from(
       const header = this.querySelector<HTMLElement>('#header');
       const toggle = this.querySelector<HTMLElement>('[data-aw-toggle-menu]');
       const nav = this.querySelector<HTMLElement>('#header nav');
-      const lastChild = this.querySelector<HTMLElement>('#header > div > div:last-child');
+      const tools = this.querySelector<HTMLElement>('[data-menu-tools]');
 
       // The header persists across view transitions (transition:persist), so
       // the server-rendered `aw-link-active` class would go stale. Re-compute it
@@ -261,7 +238,7 @@ const persistKey = `header-${Array.from(
         document.body.classList.remove('overflow-hidden');
         header?.classList.remove('h-screen', 'expanded', 'bg-page');
         nav?.classList.add('hidden');
-        lastChild?.classList.add('hidden');
+        tools?.classList.add('hidden');
       };
 
       // Mobile menu toggle.
@@ -273,11 +250,12 @@ const persistKey = `header-${Array.from(
         header?.classList.toggle('expanded');
         header?.classList.toggle('bg-page');
         nav?.classList.toggle('hidden');
-        lastChild?.classList.toggle('hidden');
+        tools?.classList.toggle('hidden');
       });
 
-      // Close the mobile menu when a nav link is clicked.
-      nav?.addEventListener('click', closeMenu);
+      header?.addEventListener('click', (event) => {
+        if (header.classList.contains('expanded') && (event.target as Element).closest('a')) closeMenu();
+      });
 
       // Desktop dropdowns open on hover/`:focus-within`. When a dropdown link is
       // clicked it keeps focus, and because the header uses `transition:persist`
