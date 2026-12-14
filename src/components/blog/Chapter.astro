@@ -1,4 +1,5 @@
 ---
+import { Icon } from 'astro-icon/components';
 import type { Post } from '~/types';
 import { getLocaleFromUrl } from '~/i18n/utils';
 interface Props {
@@ -26,23 +27,51 @@ const contents = {
   )
 }
 <Fragment set:html={chapter.html} />
-<nav class="mt-10 flex flex-wrap justify-between gap-4 border-t pt-5" data-pagefind-ignore>
-  {
-    chapter.previous && (
-      <a rel="prev" href={chapter.previous.href}>
-        ← {chapter.previous.title}
-      </a>
-    )
-  }
-  {!chapter.isIndex && <a href="../">{contents}</a>}
-  {
-    chapter.next && (
-      <a rel="next" href={chapter.next.href}>
-        {chapter.next.title} →
-      </a>
-    )
-  }
-</nav>
+{
+  chapter.contents && (
+    <nav aria-label={contents} class="min-w-0 flex-1 sm:pt-3">
+      <h2 class="flex items-center gap-2 text-xl font-bold sm:text-2xl" translate="no">
+        <Icon name="tabler:book-2" class="size-6 text-primary" aria-hidden="true" />
+        {contents}
+      </h2>
+      <ul class="mt-4 divide-y divide-slate-200 border-y border-slate-200 dark:divide-slate-700 dark:border-slate-700">
+        {chapter.contents.map(({ title, href }, i) => (
+          <li>
+            <a
+              href={href}
+              rel={i === 0 ? 'next' : undefined}
+              class="group flex items-center justify-between gap-3 py-4 sm:py-5 text-lg font-medium hover:text-primary focus-visible:text-primary"
+            >
+              <span>{title}</span>
+              <Icon
+                name="tabler:chevron-right"
+                aria-hidden="true"
+                class="size-5 shrink-0 text-muted group-hover:text-primary"
+              />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+{
+  !chapter.contents && (
+    <nav class="mt-10 flex flex-wrap justify-between gap-4 border-t pt-5" data-pagefind-ignore>
+      {chapter.previous && (
+        <a rel="prev" href={chapter.previous.href}>
+          ← {chapter.previous.title}
+        </a>
+      )}
+      {!chapter.isIndex && <a href="../">{contents}</a>}
+      {chapter.next && (
+        <a rel="next" href={chapter.next.href}>
+          {chapter.next.title} →
+        </a>
+      )}
+    </nav>
+  )
+}
 <script>
   function redirectAnchor() {
     if (!location.hash) return;
