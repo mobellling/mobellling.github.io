@@ -2,7 +2,7 @@
 chapters: true
 publishDate: 2026-12-13T23:00:00Z
 author: 梦如碧幌
-title: 柠山一中·一段猫史
+title: 柠山一中·一段猫史 (连载……)
 excerpt:  柱祥子曾经给我讲解过电影《疯狂动物城》：这个代表什么，那个象征着什么。应当说，我不太理解。毫无疑问我们的年龄在不断增长，可是难道那些儿童读物（以及其它各种…
 image: /images/blog/cat.webp
 imagePosition: '50% 0%'
