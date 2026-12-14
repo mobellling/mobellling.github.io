@@ -1,5 +1,5 @@
 ---
-chapters:true
+chapters: true
 publishDate: 2026-12-13T23:00:00Z
 author: 梦如碧幌
 title: 柠山一中·一段猫史
