@@ -31,7 +31,7 @@ export const translations = {
     'common.backToTop': '返回顶部',
 
     // Home Page
-    'home.tagline': '欢迎！',
+    'home.tagline': '欢迎投稿！',
     'home.about': '关于',
     'home.blog': '博客',
     'home.moments': '动态',
