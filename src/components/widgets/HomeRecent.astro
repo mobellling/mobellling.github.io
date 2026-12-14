@@ -35,7 +35,7 @@ const postDate = post ? formatLocalizedDate(post.publishDate, locale) : '';
 ---
 
 <WidgetWrapper id="recent" containerClass="max-w-5xl !py-8 md:!py-10 lg:!py-12">
-  <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
     <button
       id="recent-toggle"
       type="button"
@@ -48,7 +48,7 @@ const postDate = post ? formatLocalizedDate(post.publishDate, locale) : '';
         {t('home.recentTitle')}
       </h2>
     </button>
-    <div id="recent-links" class="flex gap-5 text-sm font-medium" hidden>
+    <div id="recent-links" class="flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium" hidden>
       <a class="text-primary hover:underline" href={getLocalizedPath('/moments/', locale)}>{t('home.allMoments')}</a>
       <a class="text-primary hover:underline" href={getLocalizedPath(getBlogPermalink(), locale)}
         >{t('home.allPosts')}</a
@@ -166,6 +166,16 @@ const postDate = post ? formatLocalizedDate(post.publishDate, locale) : '';
 </WidgetWrapper>
 
 <style>
+  :global(.dark) #recent-toggle p,
+  :global(.dark) #recent-links a,
+  :global(.dark) .recent-content .text-primary {
+    color: #83c7ff;
+  }
+
+  .recent-content.is-open .card-surface {
+    border-radius: var(--aw-radius-card);
+  }
+
   .recent-content {
     max-height: 0;
     overflow: hidden;

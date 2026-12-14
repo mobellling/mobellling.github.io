@@ -1,0 +1,57 @@
+.site-sky {
+  display: none;
+}
+
+.dark .site-sky {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.2;
+}
+
+.dark .site-sky::before {
+  content: '';
+  position: absolute;
+  top: max(5rem, 13vh);
+  right: clamp(2rem, 10vw, 14rem);
+  width: clamp(3rem, 7vw, 6rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #acbcff, #eef5ff);
+  mask-image: radial-gradient(circle at 36% 40%, transparent 49%, black 50%);
+}
+
+.dark .site-sky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 8% 27%, white, transparent 2px),
+    radial-gradient(circle at 14% 56%, #c8ddff, transparent 1.5px),
+    radial-gradient(circle at 93% 41%, #bdaeff, transparent 2px),
+    radial-gradient(circle at 91% 67%, white, transparent 1.5px),
+    radial-gradient(circle at 6% 72%, #a9ceff, transparent 2px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dark .site-sky::after {
+    animation: sky-twinkle 5s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes sky-twinkle {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media print {
+  .dark .site-sky {
+    display: none;
+  }
+}

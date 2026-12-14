@@ -59,7 +59,8 @@ const alternateLinks = getAlternateLinks(Astro.url.pathname);
     <slot name="head" />
   </head>
 
-  <body class="antialiased text-default bg-page tracking-tight min-h-screen flex flex-col">
+  <body class="isolate antialiased text-default bg-page tracking-tight min-h-screen flex flex-col">
+    <div class="site-sky" aria-hidden="true"></div>
     <slot />
 
     <Intersect />

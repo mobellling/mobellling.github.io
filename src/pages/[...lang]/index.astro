@@ -1,7 +1,7 @@
 ---
 import Layout from '~/layouts/PageLayout.astro';
 import { getBlogPermalink } from '~/utils/permalinks';
-import Hero from '~/components/widgets/Hero.astro';
+import Button from '~/components/ui/Button.astro';
 import HomeRecent from '~/components/widgets/HomeRecent.astro';
 import StructuredData from '~/components/common/StructuredData.astro';
 import { SITE, METADATA } from 'astrowind:config';
@@ -17,6 +17,8 @@ export function getStaticPaths() {
 
 const locale = resolveLocaleParam(Astro.params.lang);
 const t = useTranslations(locale);
+
+const [intro, suffix] = t('home.title').split('Mobell');
 
 const metadata = {
   title: SITE?.name || 'MobellSite',
@@ -49,32 +51,96 @@ const structuredData = [
 <Layout metadata={metadata}>
   <StructuredData slot="head" schema={structuredData} />
 
-  <Hero
-    tagline={t('home.tagline')}
-    actions={[
-      {
-        text: t('home.about'),
-        href: getLocalizedPath('/aboutme/', locale),
-      },
-      {
-        variant: 'primary',
-        text: t('home.blog'),
-        href: getLocalizedPath(getBlogPermalink(), locale),
-      },
-      {
-        variant: 'tertiary',
-        text: t('home.moments'),
-        href: getLocalizedPath('/moments/', locale),
-      },
-    ]}
-  >
-    <Fragment slot="title">{t('home.title')}</Fragment>
-
-    <Fragment slot="subtitle">
-      <span class="block mb-1 sm:hidden font-bold text-blue-600">{t('home.mobileHint')}</span>
-      {t('home.subtitle')}
-    </Fragment>
-  </Hero>
+  <section class="welcome relative isolate text-center -mt-10 sm:-mt-14 lg:-mt-20">
+    <div class="hero-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-3xl px-5">
+      <p class="tagline">{t('home.tagline')}</p>
+      <h1 class="font-heading font-bold">{intro}{suffix !== undefined && <span>Mobell{suffix}</span>}</h1>
+      <p class="mx-auto mb-7 max-w-xl text-balance text-muted leading-relaxed sm:text-lg">
+        <span class="block mb-1 sm:hidden text-sm">{t('home.mobileHint')}</span>
+        {t('home.subtitle')}
+      </p>
+      <div class="actions flex flex-wrap justify-center gap-2 sm:gap-4">
+        <Button href={getLocalizedPath('/aboutme/', locale)} text={t('home.about')} icon="tabler:user" />
+        <Button
+          variant="primary"
+          href={getLocalizedPath(getBlogPermalink(), locale)}
+          text={t('home.blog')}
+          icon="tabler:arrow-up-right"
+        />
+        <Button href={getLocalizedPath('/moments/', locale)} text={t('home.moments')} icon="tabler:photo" />
+      </div>
+    </div>
+  </section>
 
   <HomeRecent />
 </Layout>
+
+<style>
+  .welcome {
+    padding: clamp(3rem, 5vw, 6rem) 0 clamp(3rem, 5vw, 6rem);
+  }
+  .tagline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--aw-color-secondary);
+  }
+  .tagline::before {
+    content: '';
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 0 4px #10b98120;
+  }
+  h1 {
+    margin: 1rem auto 1.25rem;
+    font-size: clamp(min(9.6vw, 2.5rem), 5.2vw, 4.65rem);
+    line-height: 1.07;
+    letter-spacing: -0.055em;
+    text-wrap: balance;
+    color: #142744;
+  }
+  h1 span {
+    display: inline-block;
+    color: #1566dd;
+    background: linear-gradient(110deg, currentColor, #865be9);
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  :global(.dark) h1 {
+    color: #f1f6ff;
+  }
+  :global(.dark) h1 span,
+  :global(.dark) .tagline {
+    color: #83c7ff;
+  }
+  .actions :global(a) {
+    padding: 0.8rem clamp(0.75rem, 3vw, 1.65rem);
+    gap: 0.25rem;
+  }
+  .actions :global(.btn-secondary) {
+    background: var(--aw-color-surface);
+    border-color: var(--aw-color-border);
+  }
+  .actions :global(.btn-primary) {
+    box-shadow: 0 6px 20px #0161ef38;
+  }
+  .actions :global(a:hover) {
+    box-shadow: 0 4px 16px #0161ef33;
+    border-color: #69a9ff;
+  }
+
+  @media (max-width: 30rem) {
+    .actions :global(a) {
+      font-size: 0.875rem;
+      padding-inline: 0.65rem;
+    }
+    .actions:not(:lang(zh)) :global(svg) {
+      display: none;
+    }
+  }
+</style>
